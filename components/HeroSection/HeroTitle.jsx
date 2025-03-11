@@ -18,15 +18,12 @@ const HeroTitle = () => {
           through innovation, collaboration and excellence.
         </p>
         <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-          <button
-            onClick={() => {
-              router.push("/about");
-            }}
+          <Link href={"#about"}
             className="px-8 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-semibold rounded-lg shadow-lg hover:shadow-orange-500/20 
 transition duration-300 transform hover:-translate-y-1"
           >
             About Us
-          </button>
+          </Link>
           <button
             onClick={() => {
               router.push("/contact");
@@ -51,7 +48,7 @@ duration-300"
           Instagram
         </Link>
         <Link
-          href={"/contact"}
+          href={"https://www.linkedin.com/company/chemical-engineering-students-society-chessx-iit-patna/"} target="_blank"
           className="cursor-pointer hover:text-white transition-colors"
         >
           LinkedIn

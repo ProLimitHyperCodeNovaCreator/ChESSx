@@ -60,7 +60,7 @@ export default function Home() {
           const distance = Math.sqrt(dx * dx + dy * dy);
           if (distance < connectionDistance) {
             ctx.strokeStyle = `rgba(255, 255, 255, ${0.2 * (1 - distance / connectionDistance)})`;
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth =  isMobile ? 0.75 : 1.5;
             ctx.beginPath();
             ctx.moveTo(particles[i].x, particles[i].y);
             ctx.lineTo(particles[j].x, particles[j].y);

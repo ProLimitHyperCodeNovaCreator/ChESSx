@@ -13,10 +13,11 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
 
 const Navbar = () => {
   const [hasScrolled, setHasScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false); // Track menu state
 
   useEffect(() => {
     const handleScroll = () => setHasScrolled(window.scrollY > 20);
@@ -26,7 +27,6 @@ const Navbar = () => {
 
   const navLinks = [
     { href: "/", label: "Home" },
-    { href: "/about", label: "About" },
     { href: "/events", label: "Events" },
     { href: "/blog", label: "Blog" },
     { href: "/contact", label: "Contact" },
@@ -36,12 +36,13 @@ const Navbar = () => {
   return (
     <nav
       className={cn(
-        "fixed left-1/2 transform -translate-x-1/2 transition-all duration-300 ease-in-out z-[1007]",
+        "fixed left-1/2 transform -translate-x-1/2 transition-all duration-300 ease-in-out",
         "w-11/12 sm:w-4/5 md:w-3/4 lg:w-2/3 xl:w-1/2 2xl:w-2/5 backdrop-blur-md bg-black/40 rounded-full shadow-lg",
         "px-4 py-3 flex justify-between items-center",
         hasScrolled
           ? "top-5 opacity-100"
-          : "top-0 opacity-0 -translate-y-3 pointer-events-none"
+          : "top-0 opacity-0 -translate-y-3 pointer-events-none",
+        menuOpen ? "z-[0]" : "z-[1007]" // Set z-index to 0 when menu is open
       )}
     >
       {/* Logo */}
@@ -61,7 +62,8 @@ const Navbar = () => {
         </span>
       </Link>
 
-      <Sheet>
+      {/* Mobile Menu */}
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetTrigger asChild>
           <Button variant="ghost" size="icon" className="md:hidden text-yellow-500">
             <Menu className="h-5 w-5" />
@@ -72,36 +74,13 @@ const Navbar = () => {
             <SheetTitle className="text-2xl text-yellow-300 absolute left-0 px-10">Menu</SheetTitle>
           </SheetHeader>
           <div className="flex flex-col space-y-4 px-5 mt-16">
-            <SheetClose asChild>
-              <Link href="/" className="py-2 hover:text-orange-200">
-                Home
-              </Link>
-            </SheetClose>
-            <SheetClose asChild>
-              <Link href="/about" className="py-2 hover:text-orange-200">
-                About
-              </Link>
-            </SheetClose>
-            <SheetClose asChild>
-              <Link href="/events" className="py-2 hover:text-orange-200">
-                Events
-              </Link>
-            </SheetClose>
-            <SheetClose asChild>
-              <Link href="/blog" className="py-2 hover:text-orange-200">
-                Blog
-              </Link>
-            </SheetClose>
-            <SheetClose asChild>
-              <Link href="/contact" className="py-2 hover:text-orange-200">
-                Contact
-              </Link>
-            </SheetClose>
-            <SheetClose  asChild>
-              <Link href="/team" className="py-2 hover:text-orange-200">
-                Team
-              </Link>
-            </SheetClose>
+            {navLinks.map(({ href, label }) => (
+              <SheetClose asChild key={href}>
+                <Link href={href} className="py-2 hover:text-orange-200">
+                  {label}
+                </Link>
+              </SheetClose>
+            ))}
           </div>
         </SheetContent>
       </Sheet>

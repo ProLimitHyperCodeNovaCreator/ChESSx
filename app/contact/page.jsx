@@ -35,8 +35,9 @@ export default function ContactPage() {
   return (
       <div className="relative min-h-screen bg-gray-900 text-white px-4 py-12 overflow-hidden">
   
-  <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,115,0,0.3),_transparent_50%)]"></div>
-  <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_right,_rgba(255,180,0,0.2),_transparent_50%)]"></div>
+  {/* gradient effect diya hai background theme ke according */}
+  <div className="absolute inset-0 md:bg-[radial-gradient(circle_at_top_left,_rgba(255,115,0,0.3),_transparent_50%)]"></div>
+  <div className="absolute inset-0 md:bg-[radial-gradient(circle_at_bottom_right,_rgba(255,180,0,0.2),_transparent_50%)]"></div>
 
 
       <div className="max-w-7xl mx-auto relative z-[1000]">
@@ -156,7 +157,7 @@ export default function ContactPage() {
               </CardContent>
             </Card>
 
-            {/* Map Section */}
+            {/* Map Section later we add map location of iitp if needed */}
             <Card className="bg-gray-800 border border-yellow-400 overflow-hidden">
               <CardContent className="p-0">
                 <div className="w-full h-64 relative bg-gray-700 flex items-center justify-center">
