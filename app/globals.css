@@ -95,3 +95,25 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+
+/* Custom Gradient Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000; /* Black background */
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ffffffdd, #ff9100d4); /* Orange-Yellow gradient */
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ffb400, #ff7300); /* Reverse on hover */
+}
+
+
+

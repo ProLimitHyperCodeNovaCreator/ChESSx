@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { PhoneCall, Mail, MapPin } from "lucide-react";
-import toast from "react-hot-toast";
+import toast from "react-hot-toast"; // we use it after backend added
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -33,8 +33,13 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white px-4 py-12">
-      <div className="max-w-7xl mx-auto">
+      <div className="relative min-h-screen bg-gray-900 text-white px-4 py-12 overflow-hidden">
+  
+  <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,115,0,0.3),_transparent_50%)]"></div>
+  <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_right,_rgba(255,180,0,0.2),_transparent_50%)]"></div>
+
+
+      <div className="max-w-7xl mx-auto relative z-[1000]">
         {/* Header Section */}
         <div className="text-center mb-12">
           <h1 className="text-4xl md:text-5xl font-bold text-white">
@@ -47,7 +52,7 @@ export default function ContactPage() {
         </div>
 
         {/* Main Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 ">
           {/* Contact Form */}
           <Card className="bg-gray-800 border border-yellow-400">
             <CardHeader>
@@ -105,7 +110,8 @@ export default function ContactPage() {
                     id="message"
                     placeholder="Type your message here..."
                     rows={5}
-                    className="bg-gray-700 text-yellow-300 tracking-wide border-gray-600 placeholder:text-slate-400 focus:border-yellow-400"
+                    
+                    className="bg-gray-700 resize-none  text-yellow-300 tracking-wide border-gray-600 placeholder:text-slate-400 focus:border-yellow-400"
                     value={formData.message}
                     onChange={handleChange}
                     required

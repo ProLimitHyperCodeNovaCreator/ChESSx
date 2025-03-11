@@ -1,12 +1,9 @@
-import HeroSection from "@/components/HeroSection";
-import HomeAnimation from "@/components/HomeAnimation";
-
+import HomeAnimation from "@/components/HeroSection/HomeAnimation";
 
 export default function Home() {
   return (
     <>
     <HomeAnimation />
-    <HeroSection/>
     <div className="h-screen">1</div>
     </>
   );

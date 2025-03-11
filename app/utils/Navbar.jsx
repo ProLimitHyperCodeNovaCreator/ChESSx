@@ -36,7 +36,7 @@ const Navbar = () => {
   return (
     <nav
       className={cn(
-        "fixed left-1/2 transform -translate-x-1/2 transition-all duration-300 ease-in-out z-50",
+        "fixed left-1/2 transform -translate-x-1/2 transition-all duration-300 ease-in-out z-[1007]",
         "w-11/12 sm:w-4/5 md:w-3/4 lg:w-2/3 xl:w-1/2 2xl:w-2/5 backdrop-blur-md bg-black/40 rounded-full shadow-lg",
         "px-4 py-3 flex justify-between items-center",
         hasScrolled
