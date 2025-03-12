@@ -60,9 +60,8 @@ const AboutSection = () => {
             </div>
           </div>
           
-          {/* Right Side: Statistics & Visual */}
           <div className="relative">
-            {/* Decorative background elements */}
+            {/* gradient background elements for theme */}
             <div className="absolute -z-10 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-yellow-500/10 blur-3xl rounded-full"></div>
             <div className="absolute -z-10 top-0 right-0 w-40 h-40 bg-orange-500/10 blur-3xl rounded-full"></div>
             
@@ -93,34 +92,20 @@ const AboutSection = () => {
               
               <div className="mt-10 p-4 bg-white/5 rounded-xl border border-white/5">
                 <h4 className="text-lg font-medium text-yellow-400 mb-3">Join Our Community</h4>
-                <p className="text-gray-300 text-sm mb-4">
+                <p className="text-gray-300 text-sm mb-5">
                   Membership is open to all chemical engineering students. Join us to expand your network and enhance your professional development.
                 </p>
-                <Link href={"https://www.linkedin.com/company/chemical-engineering-students-society-chessx-iit-patna/"} target='_blank' className="w-full py-2 px-5 bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-semibold rounded-lg shadow-lg hover:shadow-orange-500/20 transition duration-300 transform hover:-translate-y-1">
-                Connect
-                </Link>
+                <Link href={"https://www.linkedin.com/company/chemical-engineering-students-society-chessx-iit-patna/"}
+       className="px-8 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-semibold rounded-lg shadow-lg hover:shadow-orange-500/20 
+ transition duration-300 transform hover:-translate-y-1"
+     >
+       Connect Now
+     </Link>
               </div>
             </div>
           </div>
         </div>
         
-        {/* Bottom testimonial */}
-        <div className="mt-20 backdrop-blur-lg bg-white/5 border border-white/10 rounded-xl p-8 shadow-xl">
-          <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
-            <div className="w-20 h-20 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 flex-shrink-0 flex items-center justify-center shadow-lg">
-              <span className="text-black text-2xl font-bold">A</span>
-            </div>
-            <div>
-              <p className="text-gray-300 italic leading-relaxed">
-                "The Chemical Engineering Student Society played a pivotal role in my professional development. Through their industry connections and technical workshops, I secured an internship that eventually led to my dream job at a leading sustainable energy company."
-              </p>
-              <div className="mt-4">
-                <p className="text-yellow-400 font-semibold">Sanchay </p>
-                <p className="text-gray-400 text-sm">Class of 2026, Chemical Engineer at Dr. Reddy</p>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );
