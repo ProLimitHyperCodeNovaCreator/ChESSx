@@ -31,9 +31,9 @@ const AboutSection = () => {
             
             <div className="backdrop-blur-lg bg-white/5 border border-white/10 rounded-xl p-6 shadow-xl hover:transform hover:scale-[1.01] transition-all duration-300">
               <h3 className="text-2xl font-semibold text-yellow-400 mb-3">Our Values</h3>
-              <div className="grid grid-cols-2 gap-4 mt-4">
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-r from-yellow-500 to-orange-500 flex items-center justify-center shadow-lg">
+              <div className="grid md:grid-cols-2 grid-cols-1 gap-4 mt-4">
+                <div className="flex  items-center space-x-3">
+                  <div className="w-10 h-10  rounded-full bg-gradient-to-r from-yellow-500 to-orange-500 flex items-center justify-center shadow-lg">
                     <span className="text-black font-bold">1</span>
                   </div>
                   <span className="text-white">Innovation</span>
@@ -50,7 +50,7 @@ const AboutSection = () => {
                   </div>
                   <span className="text-white">Inclusivity</span>
                 </div>
-                <div className="flex items-center space-x-3">
+                <div className="flex  items-center space-x-3">
                   <div className="w-10 h-10 rounded-full bg-gradient-to-r from-yellow-500 to-orange-500 flex items-center justify-center shadow-lg">
                     <span className="text-black font-bold">4</span>
                   </div>
@@ -96,8 +96,7 @@ const AboutSection = () => {
                   Membership is open to all chemical engineering students. Join us to expand your network and enhance your professional development.
                 </p>
                 <Link href={"https://www.linkedin.com/company/chemical-engineering-students-society-chessx-iit-patna/"}
-       className="px-8 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-semibold rounded-lg shadow-lg hover:shadow-orange-500/20 
- transition duration-300 transform hover:-translate-y-1"
+       className="md:px-8 md:py-3 py-2 px-3 text-sm bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-semibold rounded-lg shadow-lg hover:shadow-orange-500/20 transition duration-300 transform "
      >
        Connect Now
      </Link>

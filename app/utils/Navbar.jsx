@@ -27,7 +27,7 @@ const Navbar = () => {
 
   const navLinks = [
     { href: "/", label: "Home" },
-    { href: "/events", label: "Events" },
+    { href: "#events", label: "Events" },
     { href: "/blog", label: "Blog" },
     { href: "/contact", label: "Contact" },
     { href: "/team", label: "Team" },

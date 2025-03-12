@@ -1,6 +1,8 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/app/utils/Navbar";
+import { UserContextProvider } from "./context/userConcernContext";
+import Footer from "./utils/Footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,20 +16,21 @@ const geistMono = Geist_Mono({
 
 export const metadata = {
   title: "ChESSx | IIT Patna",
-  description: "Chemical Engineering Student Society"
+  description: "Chemical Engineering Student Society",
 };
 
 export default function RootLayout({ children }) {
   return (
-    
-      <html lang="en">
-        <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-        >
-          <Navbar/>
+    <html lang="en">
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      >
+        <UserContextProvider>
+          <Navbar />
           {children}
-        </body>
-      </html>
-    
+          <Footer/>
+        </UserContextProvider>
+      </body>
+    </html>
   );
 }
