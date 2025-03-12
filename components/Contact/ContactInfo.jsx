@@ -12,7 +12,7 @@ const ContactInfo = () => {
         <div className="space-y-5 text-white">
           {[
             { icon: PhoneCall, title: "Phone", info: "+91 9769565878" },
-            { icon: Mail, title: "Email", info: "contact@example.com" },
+            { icon: Mail, title: "Email", info: "chessx@iitp.ac.in" },
             {
               icon: MapPin,
               title: "Address",

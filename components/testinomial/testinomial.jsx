@@ -51,10 +51,10 @@ export default function TestimonialSection() {
       <div className="absolute inset-0 md:bg-[radial-gradient(circle_at_bottom_right,_rgba(255,180,0,0.2),_transparent_50%)]"></div>
       <div className="max-w-5xl mx-auto my-10  text-center px-6">
         <h2 className="text-4xl  md:text-6xl font-bold text-yellow-400">
-          What Our Clients Say
+          What Our Members Say
         </h2>
         <p className="text-lg text-gray-300 mt-2">
-          Real feedback from our valued customers.
+          Real feedback from our valued members.
         </p>
       </div>
 

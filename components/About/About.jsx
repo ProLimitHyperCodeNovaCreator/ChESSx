@@ -95,7 +95,7 @@ const AboutSection = () => {
                 <p className="text-gray-300 text-sm mb-5">
                   Membership is open to all chemical engineering students. Join us to expand your network and enhance your professional development.
                 </p>
-                <Link href={"https://www.linkedin.com/company/chemical-engineering-students-society-chessx-iit-patna/"}
+                <Link href={"https://www.linkedin.com/company/chemical-engineering-students-society-chessx-iit-patna/"} target='_blank'
        className="md:px-8 md:py-3 py-2 px-3 text-sm bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-semibold rounded-lg shadow-lg hover:shadow-orange-500/20 transition duration-300 transform "
      >
        Connect Now
