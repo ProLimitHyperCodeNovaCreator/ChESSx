@@ -6,9 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { MapPin } from "lucide-react";
 import toast from "react-hot-toast"; // we use it after backend added
-import { UserData } from "../context/userConcernContext";
+import { UserData } from "../context/userContext";
 import ContactInfo from "@/components/Contact/ContactInfo";
 import MapLocation from "@/components/Contact/MapLocation";
 

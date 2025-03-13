@@ -22,9 +22,9 @@ const Footer = () => {
   return (
     <footer className="bg-black pt-16 pb-8 px-4 relative overflow-hidden">
       <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-16">
+        <div className="grid grid-cols-1 px-5 text-center md:grid-cols-2 lg:grid-cols-4 gap-10 mb-16">
           <div>
-            <div className="flex items-center mb-6">
+            <div className="flex items-center justify-center mb-6">
               <Image 
                 src="/Logo.png" 
                 width={10} 
@@ -37,7 +37,7 @@ const Footer = () => {
             <p className="text-gray-400 mb-6">
               Empowering chemical engineering students through industry connections, technical knowledge, and professional development.
             </p>
-            <div className="flex space-x-4">
+            <div className="flex justify-center space-x-4 ">
               <Link href="/" className="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center border border-white/10 transition-colors">
                 <Facebook size={18} className="text-orange-400" />
               </Link>
@@ -84,8 +84,8 @@ const Footer = () => {
           <div>
             <h3 className="text-lg font-semibold text-yellow-400 mb-6">Contact Us</h3>
             <ul className="space-y-4">
-              <li className="flex flex-col">
-                <span className="text-gray-300">Department of Chemical</span>
+              <li className="flex lg:flex-col  space-x-1 justify-center ">
+                <span className="text-gray-300">Department of Chemical </span>
                 <span className="text-gray-300">Engineering, IIT Patna</span>
               </li>
               <li>
