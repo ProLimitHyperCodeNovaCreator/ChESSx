@@ -1,4 +1,4 @@
-# Chemical Engineering Student Society (CHESSx) - IIT Patna
+# Chemical Engineering Student Society (ChESSx) - IIT Patna
 
 Welcome to the official website of the **Chemical Engineering Student Society (CHESSx)** at **IIT Patna**. This website provides information about our club, team members, past events, and various activities.
 
