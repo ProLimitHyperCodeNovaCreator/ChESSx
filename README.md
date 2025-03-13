@@ -12,18 +12,21 @@ Welcome to the official website of the **Chemical Engineering Student Society (C
 ## Tech Stack
 
 ### Frontend  
-- ![Next.js](https://upload.wikimedia.org/wikipedia/commons/8/8e/Nextjs-logo.svg) **Next.js** (React Framework)  
-- ![Tailwind CSS](https://upload.wikimedia.org/wikipedia/commons/d/d5/Tailwind_CSS_Logo.svg) **Tailwind CSS** (Styling)  
-- ![Lucide Icons](https://avatars.githubusercontent.com/u/119601932?s=200&v=4) **Lucide Icons** (Icons)  
-- ![GSAP](https://upload.wikimedia.org/wikipedia/commons/3/39/GSAP_Logo.svg) **GSAP** (Animations)  
+<p align="left">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/8/8e/Nextjs-logo.svg" width="40"> **Next.js** (React Framework)  
+  <img src="https://upload.wikimedia.org/wikipedia/commons/d/d5/Tailwind_CSS_Logo.svg" width="40"> **Tailwind CSS** (Styling)  
+  <img src="https://avatars.githubusercontent.com/u/119601932?s=200&v=4" width="40"> **Lucide Icons** (Icons)  
+  <img src="https://upload.wikimedia.org/wikipedia/commons/3/39/GSAP_Logo.svg" width="40"> **GSAP** (Animations)  
+</p>
 
 ### Backend  
-- ![Node.js](https://upload.wikimedia.org/wikipedia/commons/d/d9/Node.js_logo.svg) **Node.js** (Runtime Environment)  
-- ![Express.js](https://upload.wikimedia.org/wikipedia/commons/6/64/Expressjs.png) **Express.js** (Backend Framework)  
-- ![MongoDB](https://upload.wikimedia.org/wikipedia/en/4/45/MongoDB-Logo.svg) **MongoDB** (Database)  
-- ![Joi](https://avatars.githubusercontent.com/u/6972783?s=200&v=4) **Joi** (Validation)  
-- ![CORS](https://upload.wikimedia.org/wikipedia/commons/9/9a/CORS-logo.svg) **CORS** (Cross-Origin Resource Sharing)  
-
+<p align="left">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/d/d9/Node.js_logo.svg" width="40"> **Node.js** (Runtime Environment)  
+  <img src="https://upload.wikimedia.org/wikipedia/commons/6/64/Expressjs.png" width="40"> **Express.js** (Backend Framework)  
+  <img src="https://upload.wikimedia.org/wikipedia/en/4/45/MongoDB-Logo.svg" width="40"> **MongoDB** (Database)  
+  <img src="https://avatars.githubusercontent.com/u/6972783?s=200&v=4" width="40"> **Joi** (Validation)  
+  <img src="https://upload.wikimedia.org/wikipedia/commons/9/9a/CORS-logo.svg" width="40"> **CORS** (Cross-Origin Resource Sharing)  
+</p>
 
 ## How to Run the Project
 ### Prerequisites:
