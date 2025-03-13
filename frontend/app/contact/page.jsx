@@ -85,7 +85,7 @@ export default function ContactPage() {
                   <Input
                     id="name"
                     placeholder="Your name"
-                    className="bg-gray-700 border-gray-600 placeholder:text-slate-400  text-yellow-300 tracking-wide focus:border-yellow-400"
+                    className="bg-gray-700 border-gray-600 placeholder:text-slate-400 text-white tracking-wide focus:border-yellow-400"
                     value={formData.name}
                     onChange={handleChange}
                     required
@@ -99,7 +99,7 @@ export default function ContactPage() {
                     id="email"
                     type="email"
                     placeholder="your.email@example.com"
-                    className="bg-gray-700 border-gray-600 text-yellow-300 tracking-wide focus:border-yellow-400 placeholder:text-slate-400"
+                    className="bg-gray-700 border-gray-600 text-white tracking-wide focus:border-yellow-400 placeholder:text-slate-400"
                     value={formData.email}
                     onChange={handleChange}
                     required
@@ -112,7 +112,7 @@ export default function ContactPage() {
                   <Input
                     id="subject"
                     placeholder="How can we help you?"
-                    className="bg-gray-700 border-gray-600 text-yellow-300 tracking-wide focus:border-yellow-400 placeholder:text-slate-400"
+                    className="bg-gray-700 border-gray-600 text-white tracking-wide focus:border-yellow-400 placeholder:text-slate-400"
                     value={formData.subject}
                     onChange={handleChange}
                     required
@@ -126,7 +126,7 @@ export default function ContactPage() {
                     id="message"
                     placeholder="Type your message here..."
                     rows={5}
-                    className="bg-gray-700 resize-none  text-yellow-300 tracking-wide border-gray-600 placeholder:text-slate-400 focus:border-yellow-400"
+                    className="bg-gray-700 resize-none  text-white tracking-wide border-gray-600 placeholder:text-slate-400 focus:border-yellow-400"
                     value={formData.message}
                     onChange={handleChange}
                     required

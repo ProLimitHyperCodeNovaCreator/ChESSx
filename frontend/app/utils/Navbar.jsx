@@ -43,7 +43,7 @@ const Navbar = () => {
         hasScrolled
           ? "top-5 opacity-100"
           : "top-0 opacity-0 -translate-y-3 pointer-events-none",
-        menuOpen ? "z-[1008]" : "z-[100]" // Set z-index to 0 when menu is open
+        menuOpen ? "z-[1008]" : "z-[1001]" // Set z-index to 0 when menu is open
       )}
     >
       {/* Logo */}
