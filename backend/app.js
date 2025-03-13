@@ -11,6 +11,7 @@ const cors = require('cors'); // to connect frontend and backend
 const {connectToDB} = require('./config/db');
 
 const userRoutes = require('./routes/userRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 connectToDB;
 
 app.use(cors({
@@ -26,6 +27,7 @@ app.get('/', (req, res) => {
 
 
 app.use('/user',userRoutes);
+app.use('/admin',adminRoutes);
 
 app.get('*', async (req, res) => {
     res.status(404).json({ message: "Page not found" });

@@ -1,12 +1,14 @@
 const express = require("express");
 const router = express.Router();
-
+const fs = require("fs");
+const path = require("path");
+const XLSX = require("xlsx");
 const { validateModel, userConcern } = require("../models/userConcern");
 const dotenv = require("dotenv");
-const saveToExcel = require("../userPower/Order");
 const { validateUserOrder, UserOrder } = require("../models/userOrder");
 dotenv.config();
 
+const FILE_PATH = path.join(__dirname, "../orders.xlsx");
 router.post("/message", async (req, res) => {
   try {
     const validationResult = validateModel(req.body);
@@ -53,6 +55,33 @@ router.post("/order", async (req, res) => { // later add auth required for this 
     const order = new UserOrder(req.body);
     await order.save();
 
+    const orders = await UserOrder.find();
+    
+            if (!orders.length) {
+                return res.status(404).send("No orders found");
+            }
+    
+            // Convert MongoDB data to a JSON array
+            const ordersData = orders.map((order) => ({
+                // "Order ID": order._id.toString(),
+                "Customer Name": order.name,
+                "Roll no": order.roll,
+                Size: order.size,
+                Quantity: order.quantity,
+                Colour: order.color,
+                Date: order.createdAt.toISOString().split("T")[0], // Format date
+            }));
+    
+            // Create a new workbook and worksheet
+            const workbook = XLSX.utils.book_new();
+            const worksheet = XLSX.utils.json_to_sheet(ordersData);
+    
+            // Append worksheet to workbook
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Orders");
+    
+            // Save Excel file to your predefined location
+            XLSX.writeFile(workbook, FILE_PATH);
+
     res.status(201).json({
       message: "Order Placed successfully",
       data: order,
@@ -62,5 +91,7 @@ router.post("/order", async (req, res) => { // later add auth required for this 
     res.status(500).json({ error: error.message });
   }
 });
+
+
 
 module.exports = router;

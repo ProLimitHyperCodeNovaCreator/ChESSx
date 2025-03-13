@@ -2,7 +2,7 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { UserData } from "../context/userContext";
-
+import axios from "axios";
 export default function OrderForm() {
   const [formData, setFormData] = useState({
     name: "",
@@ -40,8 +40,45 @@ export default function OrderForm() {
     }
   };
 
-
+  const handleDownloadFile = async () => {
+    try {
+      const response = await axios.get(`${process.env.NEXT_PUBLIC_SERVER}/admin/saveExcel`, {
+        responseType: 'blob' // Important: set responseType to 'blob'
+      });
+      
+      // Create a blob from the response data
+      const file = new Blob([response.data], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      
+      // Create a download link
+      const fileURL = URL.createObjectURL(file);
+      const a = document.createElement("a");
+      a.href = fileURL;
+      a.download = "order_invoice.xlsx"; // Changed extension to match Excel format
+      a.click();
+      
+      // Clean up by revoking the object URL
+      URL.revokeObjectURL(fileURL);
+      
+      toast.success("Invoice has been downloaded successfully.");
+    } catch (error) {
+      toast.error("Something went wrong. Please try again later.");
+      console.error("Download error:", error);
+    }
+  }
 // later we will add the auth required for this page.
+
+
+const handleViewFile = async () => {
+  try {
+      window.open(`${process.env.NEXT_PUBLIC_SERVER}/admin/viewExcel`, "_blank");
+      toast.success("Order file opened successfully.");
+  } catch (error) {
+      toast.error("Failed to open the file.");
+      console.error("View file error:", error);
+  }
+};
+
+
 
   return (
     <div className="relative min-h-screen flex flex-col justify-center items-center bg-gray-900 text-white px-4 py-12 overflow-hidden">
@@ -123,6 +160,10 @@ export default function OrderForm() {
             Submit Order
           </button>
         </form>
+
+
+        <div onClick={handleDownloadFile} className="px-3 py-2 bg-yellow-400 text-black font-mono mt-20 ">Download OrderFile</div>
+        <div onClick={handleViewFile} className="px-3 py-2 bg-yellow-400 text-black font-mono mt-20 ">View Order</div>
       </div>
     </div>
   );

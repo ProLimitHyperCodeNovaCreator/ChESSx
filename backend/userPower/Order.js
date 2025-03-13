@@ -1,109 +1,74 @@
-// const fs = require("fs");
-// const xlsx = require("xlsx");
-// const path = require("path");
+const XLSX = require("xlsx");
+const fs = require("fs");
+const path = require("path");
+const { UserOrder } = require("../models/userOrder");
 
-// const EXCEL_FILE = "orders.xlsx";
+// Define a constant file path relative to your project
+const FILE_PATH = path.join(__dirname, "../orders.xlsx");
 
-// // Function to write data to Excel with retry logic
-// const saveToExcel = (data) => {
-//   return new Promise((resolve, reject) => {
-//     const attemptSave = (retryCount = 0, maxRetries = 5) => {
-//       try {
-//         // Generate a unique temporary filename
-//         const tempFile = `${EXCEL_FILE}.${Date.now()}.tmp`;
+const SaveAsExcel = async (req, res) => {
+    try {
+        // Send file as a response
+        res.download(FILE_PATH, "orders.xlsx", (err) => {
+            if (err) {
+                console.error("File download error:", err);
+                res.status(500).send("Error downloading file");
+            }
+            // Note: We're NOT deleting the file after sending
+        });
+    } catch (error) {
+        console.error("Error generating Excel file:", error);
+        res.status(500).send("Error generating Excel file");
+    }
+};
+
+const ViewExcel = async (req, res) => {
+    try {
+        // Check if the file exists at our predefined path
+        if (!fs.existsSync(FILE_PATH)) {
+            return res.status(404).send("Excel file not found. Please generate it first by using the SaveAsExcel function.");
+        }
+
+        const workbook = XLSX.readFile(FILE_PATH);
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+
+        // Convert Excel data to JSON
+        const jsonData = XLSX.utils.sheet_to_json(worksheet);
         
-//         let workbook;
-//         if (fs.existsSync(EXCEL_FILE)) {
-//           try {
-//             // Try to read the existing file
-//             workbook = xlsx.readFile(EXCEL_FILE);
-//           } catch (readError) {
-//             // If file is locked, retry after delay
-//             if (readError.code === 'EBUSY' && retryCount < maxRetries) {
-//               setTimeout(() => attemptSave(retryCount + 1), 300 * (retryCount + 1));
-//               return;
-//             } else {
-//               throw readError;
-//             }
-//           }
-//         } else {
-//           workbook = xlsx.utils.book_new();
-//         }
+        if (!jsonData.length) {
+            return res.status(404).send("No data found in Excel file");
+        }
 
-//         // Get existing worksheet or create a new one
-//         const sheetName = "Orders";
-//         let worksheet;
-        
-//         if (workbook.Sheets[sheetName]) {
-//           worksheet = workbook.Sheets[sheetName];
-//           const orders = xlsx.utils.sheet_to_json(worksheet);
-//           orders.push({
-//             "Name": data.name,
-//             "Email": data.email,
-//             "Size": data.size,
-//             "Quantity": data.quantity
-//           });
-//           worksheet = xlsx.utils.json_to_sheet(orders);
-//         } else {
-//           // First-time setup with headers
-//           worksheet = xlsx.utils.json_to_sheet([{
-//             "Name": data.name,
-//             "Email": data.email,
-//             "Size": data.size,
-//             "Quantity": data.quantity
-//           }]);
-//         }
+        // Convert JSON data to HTML table
+        let tableHTML = `
+            <html>
+            <head>
+                <title>Order Data</title>
+                <style>
+                    body { font-family: Arial, sans-serif; padding: 20px; background-color: #f8f9fa; }
+                    table { width: 100%; border-collapse: collapse; background: #fff; }
+                    th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
+                    th { background: #ffcc00; }
+                </style>
+            </head>
+            <body>
+                <h2>Order List</h2>
+                <table>
+                    <thead><tr>${Object.keys(jsonData[0]).map(key => `<th>${key}</th>`).join("")}</tr></thead>
+                    <tbody>
+                        ${jsonData.map(row => `<tr>${Object.values(row).map(val => `<td>${val}</td>`).join("")}</tr>`).join("")}
+                    </tbody>
+                </table>
+            </body>
+            </html>
+        `;
 
-//         // Replace the sheet
-//         xlsx.utils.book_append_sheet(workbook, worksheet, sheetName, true);
+        res.send(tableHTML);
+    } catch (error) {
+        console.error("Error viewing Excel file:", error);
+        res.status(500).send("Error viewing Excel file");
+    }
+};
 
-//         // Write to temporary file first
-//         xlsx.writeFile(workbook, tempFile);
-        
-//         // Check if main file exists and try to delete it
-//         if (fs.existsSync(EXCEL_FILE)) {
-//           try {
-//             fs.unlinkSync(EXCEL_FILE);
-//           } catch (unlinkError) {
-//             // If can't delete, retry
-//             if (unlinkError.code === 'EBUSY' && retryCount < maxRetries) {
-//               // Clean up temp file
-//               if (fs.existsSync(tempFile)) {
-//                 try { fs.unlinkSync(tempFile); } catch (e) { /* ignore */ }
-//               }
-//               setTimeout(() => attemptSave(retryCount + 1), 300 * (retryCount + 1));
-//               return;
-//             } else {
-//               throw unlinkError;
-//             }
-//           }
-//         }
-        
-//         // Rename temp file to target file
-//         fs.renameSync(tempFile, EXCEL_FILE);
-//         resolve();
-//       } catch (error) {
-//         if ((error.code === 'EBUSY' || error.code === 'EPERM') && retryCount < maxRetries) {
-//           // Retry with exponential backoff
-//           setTimeout(() => attemptSave(retryCount + 1), 300 * (retryCount + 1));
-//         } else {
-//           reject(error);
-//         }
-//       }
-//     };
-
-//     // Start the save attempt
-//     attemptSave();
-//   });
-// };
-
-// // Export as both Promise-based and callback-compatible
-// module.exports = (data, callback) => {
-//   if (callback && typeof callback === 'function') {
-//     saveToExcel(data)
-//       .then(() => callback(null))
-//       .catch(err => callback(err));
-//   } else {
-//     return saveToExcel(data);
-//   }
-// };
+module.exports = { SaveAsExcel, ViewExcel };
