@@ -9,24 +9,20 @@ Welcome to the official website of the **Chemical Engineering Student Society (C
 - **Order Branch Hoodie**: IIT Patna students can request an order for the branch hoodie.
 - **Contact Us**: Users can send us messages via the contact page.
 
-## Tech Stack
+## Tech Stack 🛠️  
 
-### Frontend  
-<p align="left">
-  <img src="https://upload.wikimedia.org/wikipedia/commons/8/8e/Nextjs-logo.svg" width="40"> **Next.js** (React Framework)  
-  <img src="https://upload.wikimedia.org/wikipedia/commons/d/d5/Tailwind_CSS_Logo.svg" width="40"> **Tailwind CSS** (Styling)  
-  <img src="https://avatars.githubusercontent.com/u/119601932?s=200&v=4" width="40"> **Lucide Icons** (Icons)  
-  <img src="https://upload.wikimedia.org/wikipedia/commons/3/39/GSAP_Logo.svg" width="40"> **GSAP** (Animations)  
-</p>
+![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white)  
+![Express.js](https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white)  
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)  
+![Node.js](https://img.shields.io/badge/Node.js-43853D?style=for-the-badge&logo=node.js&logoColor=white)  
 
-### Backend  
-<p align="left">
-  <img src="https://upload.wikimedia.org/wikipedia/commons/d/d9/Node.js_logo.svg" width="40"> **Node.js** (Runtime Environment)  
-  <img src="https://upload.wikimedia.org/wikipedia/commons/6/64/Expressjs.png" width="40"> **Express.js** (Backend Framework)  
-  <img src="https://upload.wikimedia.org/wikipedia/en/4/45/MongoDB-Logo.svg" width="40"> **MongoDB** (Database)  
-  <img src="https://avatars.githubusercontent.com/u/6972783?s=200&v=4" width="40"> **Joi** (Validation)  
-  <img src="https://upload.wikimedia.org/wikipedia/commons/9/9a/CORS-logo.svg" width="40"> **CORS** (Cross-Origin Resource Sharing)  
-</p>
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)  
+![Framer Motion](https://img.shields.io/badge/Framer_Motion-black?style=for-the-badge&logo=framer&logoColor=white)  
+
+![JWT](https://img.shields.io/badge/JWT-black?style=for-the-badge&logo=jsonwebtokens&logoColor=white)  
+![Bcrypt](https://img.shields.io/badge/Bcrypt-8A2BE2?style=for-the-badge)  
+![Cookie-Parser](https://img.shields.io/badge/Cookie--Parser-FF4500?style=for-the-badge)  
+![Joi](https://img.shields.io/badge/Joi-4A90E2?style=for-the-badge)  
 
 ## How to Run the Project
 ### Prerequisites:
