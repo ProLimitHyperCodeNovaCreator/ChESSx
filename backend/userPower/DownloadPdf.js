@@ -31,9 +31,18 @@ const generatePDF = async (jsonData) => {
         <body>
           <h2>Order List</h2>
           <table>
-            <thead><tr>${Object.keys(jsonData[0]).map(key => `<th>${key}</th>`).join("")}</tr></thead>
+            <thead><tr>${Object.keys(jsonData[0])
+              .map((key) => `<th>${key}</th>`)
+              .join("")}</tr></thead>
             <tbody>
-              ${jsonData.map(row => `<tr>${Object.values(row).map(val => `<td>${val}</td>`).join("")}</tr>`).join("")}
+              ${jsonData
+                .map(
+                  (row) =>
+                    `<tr>${Object.values(row)
+                      .map((val) => `<td>${val}</td>`)
+                      .join("")}</tr>`
+                )
+                .join("")}
             </tbody>
           </table>
         </body>
@@ -41,7 +50,7 @@ const generatePDF = async (jsonData) => {
     `;
 
     await page.setContent(htmlContent);
-    await page.pdf({ path: PDF_PATH, format: 'A4' });
+    await page.pdf({ path: PDF_PATH, format: "A4" });
     await browser.close();
 
     return PDF_PATH;
@@ -56,22 +65,24 @@ const DownloadPDF = async (req, res) => {
   try {
     // Check if the Excel file exists
     if (!fs.existsSync(FILE_PATH)) {
-      return res.status(404).send("Excel file not found. Please generate it first.");
+      return res
+        .status(404)
+        .send("Excel file not found. Please generate it first.");
     }
-    
+
     // Read from the Excel file
     const workbook = XLSX.readFile(FILE_PATH);
     const sheetName = workbook.SheetNames[0];
     const worksheet = workbook.Sheets[sheetName];
     const jsonData = XLSX.utils.sheet_to_json(worksheet);
-    
+
     if (!jsonData.length) {
       return res.status(404).send("No data found to generate PDF");
     }
 
     // Generate the PDF
     await generatePDF(jsonData);
-    
+
     // Send the PDF file to the user
     res.download(PDF_PATH, "orders.pdf", (err) => {
       if (err) {
