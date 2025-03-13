@@ -55,7 +55,7 @@ export default function ContactPage() {
       <div className="absolute inset-0 md:bg-[radial-gradient(circle_at_top_left,_rgba(255,115,0,0.3),_transparent_50%)]"></div>
       <div className="absolute inset-0 md:bg-[radial-gradient(circle_at_bottom_right,_rgba(255,180,0,0.2),_transparent_50%)]"></div>
 
-      <div className="max-w-7xl mx-auto relative z-[1000]">
+      <div className="max-w-7xl mx-auto relative z-[10]">
         {/* Header Section */}
         <div className="text-center mb-12">
           <h1 className="text-4xl md:text-5xl font-bold text-white">

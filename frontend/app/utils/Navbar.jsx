@@ -31,6 +31,7 @@ const Navbar = () => {
     { href: "/blog", label: "Blog" },
     { href: "/contact", label: "Contact" },
     { href: "/team", label: "Team" },
+    { href: "/order", label: "Shop" },
   ];
 
   return (
@@ -42,7 +43,7 @@ const Navbar = () => {
         hasScrolled
           ? "top-5 opacity-100"
           : "top-0 opacity-0 -translate-y-3 pointer-events-none",
-        menuOpen ? "z-[0]" : "z-[1007]" // Set z-index to 0 when menu is open
+        menuOpen ? "z-[1008]" : "z-[100]" // Set z-index to 0 when menu is open
       )}
     >
       {/* Logo */}
@@ -69,7 +70,7 @@ const Navbar = () => {
             <Menu className="h-5 w-5" />
           </Button>
         </SheetTrigger>
-        <SheetContent side="right" aria-describedby={undefined} className="bg-gray-900 text-white py-10">
+        <SheetContent side="right" aria-describedby={undefined} className="bg-gray-900 text-white py-10 z-[1010]">
           <SheetHeader>
             <SheetTitle className="text-2xl text-yellow-300 absolute left-0 px-10">Menu</SheetTitle>
           </SheetHeader>
