@@ -78,8 +78,27 @@ const handleViewFile = async () => {
   }
 };
 
+const handleDownloadPDF = async () => {
+  try {
+     const response = await axios.get(`${process.env.NEXT_PUBLIC_SERVER}/admin/getpdf`,{
+        responseType: 'blob'
+     })
+      const file = new Blob([response.data], { type: "application/pdf" });
+      const fileURL = URL.createObjectURL(file);
+      const a = document.createElement("a");
+      a.href = fileURL;
+      a.download = "order_invoice.pdf"; // Changed extension to match PDF format
+      a.click();
+      URL.revokeObjectURL(fileURL);
+      toast.success("Invoice has been downloaded successfully.");
+      // Clean up by revoking the object URL
 
-
+  } catch (error) {
+    toast.error("Something went wrong. Please try again later.");
+    console.error("Download PDF error:", error);
+    
+  }
+}
   return (
     <div className="relative min-h-screen flex flex-col justify-center items-center bg-gray-900 text-white px-4 py-12 overflow-hidden">
 
@@ -161,9 +180,10 @@ const handleViewFile = async () => {
           </button>
         </form>
 
-
-        <div onClick={handleDownloadFile} className="px-3 py-2 bg-yellow-400 text-black font-mono mt-20 ">Download OrderFile</div>
-        <div onClick={handleViewFile} className="px-3 py-2 bg-yellow-400 text-black font-mono mt-20 ">View Order</div>
+{/* these two buttons only see when user role is admin. for now they see to every user */}
+        <div onClick={handleDownloadFile} className="px-3 rounded-lg py-2 bg-yellow-400 text-center hover:bg-yellow-500 cursor-pointer text-black font-mono mt-10 ">Download Excel</div>
+        <div onClick={handleViewFile} className="px-3 py-2 rounded-lg bg-yellow-400 text-center hover:bg-yellow-500 cursor-pointer text-black font-mono mt-2 ">View Order</div>
+        <div onClick={handleDownloadPDF} className="px-3 py-2 rounded-lg bg-yellow-400 text-center hover:bg-yellow-500 cursor-pointer text-black font-mono mt-2 ">DownLoad as PDF</div>
       </div>
     </div>
   );
