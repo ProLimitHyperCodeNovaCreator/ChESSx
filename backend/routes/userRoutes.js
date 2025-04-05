@@ -6,7 +6,22 @@ const XLSX = require("xlsx");
 const { validateModel, userConcern } = require("../models/userConcern");
 const dotenv = require("dotenv");
 const { validateUserOrder, UserOrder } = require("../models/userOrder");
+const verify = require("../middlewares/authMiddleware");
+const roleVerify = require("../middlewares/roleMiddleware");
+const { userPanel, showBlogs, writeComment, showComments, commentDelete, likeBlog } = require('../controllers/userControls');
 dotenv.config();
+
+
+router.post("/writeComment/:id",verify, roleVerify("user","admin"),writeComment);
+router.post("/likeBlog/:blogId",verify, roleVerify("user","admin"),likeBlog);
+
+router.get("/user",verify, roleVerify("user","admin"),userPanel);
+router.get("/showBlogs", verify, roleVerify("user", "admin"), showBlogs);
+router.get("/showComments/:id", verify, roleVerify("user", "admin"), showComments);
+
+router.delete("/deleteComment/:commentId/:blogId",verify, roleVerify("admin","user"),commentDelete);
+
+
 
 const FILE_PATH = path.join(__dirname, "../orders.xlsx");
 router.post("/message", async (req, res) => {
