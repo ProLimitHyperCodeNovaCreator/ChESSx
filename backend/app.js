@@ -7,7 +7,6 @@ dotenv.config();
 
 const cors = require("cors"); // to connect frontend and backend
 const cookieParser = require("cookie-parser");
-const { connectToDB } = require("./config/db");
 
 const userRoutes = require("./routes/userRoutes");
 const adminRoutes = require("./routes/adminRoutes");
