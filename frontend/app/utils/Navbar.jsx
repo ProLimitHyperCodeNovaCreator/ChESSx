@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -14,31 +14,57 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { Menu } from "lucide-react";
+import { get } from "@/services/ApiEndPoints";
 
 const Navbar = () => {
   const [hasScrolled, setHasScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false); // Track menu state
+  const [UserDetails, setUserDetails] = useState({}); // State to store user details
 
   useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const response = await get("/user/user");
+        if (response.status === 200) {
+          const userData = await response.data.user;
+          setUserDetails(userData); 
+          console.log("User data:", userData);
+        } else {
+          console.error("Failed to fetch user data:", response.statusText);
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+      }
+    };
+    fetchUser();
     const handleScroll = () => setHasScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const navLinks = [
-    { href: "/", label: "Home" },
-    { href: "#events", label: "Events" },
-    { href: "/blog", label: "Blog" },
-    { href: "/contact", label: "Contact" },
-    { href: "/team", label: "Team" },
-    { href: "/order", label: "Shop" },
-  ];
+  const navLinks = useMemo(()=>{
+    const Links = [
+      { href: "/", label: "Home" },
+      { href: "#events", label: "Events" },
+      { href: "/blog", label: "Blog" },
+      { href: "/contact", label: "Contact" },
+      { href: "/team", label: "Team" },
+      { href: "/order", label: "Shop" },
+    ];
+
+    if(UserDetails?.role === "admin") {
+      Links.push({ href: "/showUsers", label: "Show Users" });
+    }
+
+    return Links;
+  },[UserDetails?.role]);
+
 
   return (
     <nav
       className={cn(
         "fixed left-1/2 transform -translate-x-1/2 transition-all duration-300 ease-in-out",
-        "w-11/12 sm:w-4/5 md:w-3/4 lg:w-2/3 xl:w-1/2 2xl:w-2/5 backdrop-blur-md bg-black/40 rounded-full shadow-lg",
+        "min-w-11/12 sm:min-w-[42vw] md:min-w-[80vw] lg:min-w-[65vw] xl:min-w-[45vw] 2xl:min-w-[45vw] backdrop-blur-md bg-black/40 rounded-full shadow-lg",
         "px-4 py-3 flex justify-between items-center",
         hasScrolled
           ? "top-5 opacity-100"

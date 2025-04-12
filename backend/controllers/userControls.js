@@ -1,10 +1,19 @@
 const blogModel = require('../models/blogModels');
 const commentModel = require('../models/commentModels');
+const userModel = require('../models/userModels');
 
-const userPanel = (req,res)=>{
+const userPanel = async (req,res)=>{
     try {
-        console.log("hello user");
-        res.status(200).json({message: "Helloo!! User", user: req.user});
+        if (!req.user || !req.user._id) {
+            return res.status(401).json({ message: "Unauthorized: No user info available" });
+          }
+      
+          const user = await userModel.findById(req.user._id).lean();
+          if (!user) {
+            return res.status(404).json({ message: "User not found" });
+          }
+          delete user.password; 
+          res.status(200).json({ message: "Hello!! User", user });
     } catch (error) {
         res.status(500).json({message: "internal server error", error: error.message});
     }
@@ -64,38 +73,27 @@ const commentDelete = async(req,res)=>{
         }else if(!updatedBlog){
             return res.status(404).json({message: "Server side error Blog was not found"});
         }
-        res.status(200).json({message: "Comment deleted successfully from server side", blog: newBlog});
+        res.status(200).json({message: "Comment deleted successfully from server side", updatedblog: updatedBlog, deletedComment: deletedComment});
     } catch (error) {
         res.status(500).json({message: "There is an internal server error in deleting the comment in backend", error: error.message});
     }
 }
 
 const likeBlog = async (req, res) => {
-    try {
-        const { blogId } = req.params; 
-        const { isLiked } = req.body;   
-        const userId = req.user._id; 
-
-        let blog;
-        if (isLike) {
-            blog = await blogModel.findByIdAndUpdate(
-                blogId,
-                { $addToSet: { likes: userId } }, 
-                { new: true }
-            );
-            return res.status(200).json({ message: "Liked the blog", blog });
-        } else {
-            blog = await blogModel.findByIdAndUpdate(
-                blogId,
-                { $pull: { likes: userId } },
-                { new: true }
-            );
-            return res.status(200).json({ message: "Unliked the blog", blog });
-        }
-    } catch (error) {
-        res.status(500).json({ message: "Error liking the blog", error: error.message });
+    const userId = req.user._id;
+    const blog = await blogModel.findById(req.params.blogId);
+  
+    const alreadyLiked = blog.likes.includes(userId);
+    if (alreadyLiked) {
+      blog.likes = blog.likes.filter(id => id.toString() !== userId.toString());
+    } else {
+      blog.likes.push(userId);
     }
-};
+  
+    await blog.save();
+    res.status(200).json({ message: alreadyLiked ? "Unliked" : "Liked" });
+  };
+  
 
 
 module.exports = {

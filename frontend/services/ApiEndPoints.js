@@ -1,4 +1,5 @@
 import axios from "axios";
+import toast from "react-hot-toast";
 
 const instance = axios.create({
     baseURL: 'http://localhost:7001',
@@ -7,6 +8,29 @@ const instance = axios.create({
     },
     withCredentials: true
 });
+
+instance.interceptors.response.use(
+  res => res,
+  err => {
+    if (err.response?.status === 401 && window.location.pathname !== '/login') {
+      handleUnauthorized();
+    }
+    return Promise.reject(err);
+  }
+);
+
+function handleUnauthorized() {
+  toast.error("Session expired. Redirecting to login...");
+  localStorage.clear();
+  sessionStorage.clear();
+
+  instance.get("/auth/logout").catch(err => {
+    console.warn("Failed to hit logout endpoint:", err.message);
+  });
+
+  window.location.href = "/login";
+}
+
 
 export const get=(url,params)=>instance.get(url,{params});
 export const post=(url,data)=>instance.post(url,data);
@@ -31,3 +55,4 @@ instance.interceptors.response.use(function (response) {
     console.log('interceptor terminated error: ', error);
     return Promise.reject(error);
   });
+

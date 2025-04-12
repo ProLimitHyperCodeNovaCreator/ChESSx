@@ -37,17 +37,18 @@ router.get(
   }
 );
 
-router.get("/logout",(req,res)=>{
-    try {
-        const token = req.cookies.token;
-        if(!token){
-            return res.status(401).json({message: "Verification token not found :("});
-        }
-        res.clearCookie("token");
-        res.status(200).json({message: "logout sucessfull"});
-    } catch (error) {
-        res.status(500).json({message: "Something went wrong :(", error: error});
-    }
+router.get("/logout", (req, res) => {
+  try {
+    res.clearCookie("token", {
+      httpOnly: true,
+      sameSite: "Lax",
+      secure: process.env.NODE_ENV === "production",  
+    });
+
+    res.status(200).json({ message: "Logged out successfully" });
+  } catch (error) {
+    res.status(500).json({ message: "Error during logout", error: error.message });
+  }
 });
 
 module.exports = router;
