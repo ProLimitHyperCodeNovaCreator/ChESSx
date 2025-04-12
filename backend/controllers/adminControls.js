@@ -32,14 +32,12 @@ const deleteBlog = async (req, res) => {
     const deletedBlog = await blogModel.findByIdAndDelete(blogId);
     console.log(deleteBlog);
     if (!deletedBlog) {
-      return res
-        .status(404)
-        .json({
-          message:
-            "Blog not deleted either it is not found or there is any other problem",
-        });
+      return res.status(404).json({
+        message:
+          "Blog not deleted either it is not found or there is any other problem",
+      });
     }
-    await commentModel.deleteMany({blog: blogId});
+    await commentModel.deleteMany({ blog: blogId });
 
     res.status(200).json({ message: "Blog deleted successfully" });
   } catch (error) {
@@ -66,12 +64,10 @@ const deleteUser = async (req, res) => {
     const userId = req.params.id;
     const deletedUser = await userModel.findByIdAndDelete(userId);
     if (!deletedUser) {
-      return res
-        .status(404)
-        .json({
-          message:
-            "User not deleted either user is not found or there is any other problem",
-        });
+      return res.status(404).json({
+        message:
+          "User not deleted either user is not found or there is any other problem",
+      });
     }
 
     res.status(200).json({ message: "User deleted successfully" });
@@ -85,9 +81,11 @@ const deleteUser = async (req, res) => {
 
 const showUsers = async (req, res) => {
   try {
-    const users = await userModel.find({
-      _id: { $ne: req.user._id },
-    }).select("email role");
+    const users = await userModel
+      .find({
+        _id: { $ne: req.user._id },
+      })
+      .select("email role");
     res.status(200).json({ message: "Users loaded successfully", users });
   } catch (error) {
     res
@@ -99,7 +97,7 @@ const showUsers = async (req, res) => {
 const updateUserRole = async (req, res) => {
   try {
     const userId = req.params.id;
-    const { role } = req.body; 
+    const { role } = req.body;
     const updatedUser = await userModel.findByIdAndUpdate(
       userId,
       { role },
@@ -110,10 +108,14 @@ const updateUserRole = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    res.status(200).json({ message: "User role updated successfully", updatedUser });
+    res
+      .status(200)
+      .json({ message: "User role updated successfully", updatedUser });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Internal Server Error", error: error.message });
+    res
+      .status(500)
+      .json({ message: "Internal Server Error", error: error.message });
   }
 };
 

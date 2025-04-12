@@ -1,5 +1,5 @@
-import React from 'react'
-import { Loader2 } from 'lucide-react'
+import React from "react";
+import { Loader2 } from "lucide-react";
 
 function Spinner(props) {
   return (
@@ -10,7 +10,7 @@ function Spinner(props) {
         strokeWidth={2.5}
       />
     </div>
-  )
+  );
 }
 
-export default Spinner
+export default Spinner;

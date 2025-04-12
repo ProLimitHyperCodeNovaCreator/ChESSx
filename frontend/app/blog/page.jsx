@@ -24,7 +24,7 @@ function BlogBoard() {
   const [commentsByBlog, setCommentsByBlog] = useState({}); // To get an array of comments
   const [commentByBlog, setCommentByBlog] = useState({}); // strictly string
   const [UserDetail, setUserDetail] = useState(null); // To fetch user deltails
-  const [editorResetKey, setEditorResetKey] = useState(0); // text editor improvement 
+  const [editorResetKey, setEditorResetKey] = useState(0); // text editor improvement
 
   useEffect(() => {
     const init = async () => {
@@ -59,7 +59,7 @@ function BlogBoard() {
         toast.success("Blog Created successfully");
         setcontent("");
         settitle("");
-        setEditorResetKey(prev => prev + 1);
+        setEditorResetKey((prev) => prev + 1);
         const { data } = await get("/user/showBlogs");
         setBlogs(data.blogs);
       }
@@ -115,9 +115,11 @@ function BlogBoard() {
         toast.error("Please write something before submitting");
         return;
       }
-  
+
       try {
-        const request = await post(`/user/writeComment/${blogId}`, { comment: typedComment });
+        const request = await post(`/user/writeComment/${blogId}`, {
+          comment: typedComment,
+        });
         if (request.status === 200) {
           toast.success("Comment successfully posted");
           setCommentByBlog((prev) => ({ ...prev, [blogId]: "" }));
@@ -154,20 +156,20 @@ function BlogBoard() {
     async (blogId) => {
       try {
         const updatedBlogs = Blogs.map((blog) => {
-            if (blog._id !== blogId) return blog;
-    
-            const isLiked = blog.likes.includes(UserDetail._id);
-            return {
-              ...blog,
-              likes: isLiked
-                ? blog.likes.filter((id) => id !== UserDetail._id)
-                : [...blog.likes, UserDetail._id],
-            };
-          });
-    
-          setBlogs(updatedBlogs);
-        
-          await post(`/user/likeBlog/${blogId}`);
+          if (blog._id !== blogId) return blog;
+
+          const isLiked = blog.likes.includes(UserDetail._id);
+          return {
+            ...blog,
+            likes: isLiked
+              ? blog.likes.filter((id) => id !== UserDetail._id)
+              : [...blog.likes, UserDetail._id],
+          };
+        });
+
+        setBlogs(updatedBlogs);
+
+        await post(`/user/likeBlog/${blogId}`);
       } catch (error) {
         console.error(error);
         toast.error("Failed to like blog");
@@ -179,7 +181,7 @@ function BlogBoard() {
   if (loading) {
     return (
       <>
-        <Spinner size={32} className={"flex justify-center items-center"}/>
+        <Spinner size={32} className={"flex justify-center items-center"} />
       </>
     );
   }
@@ -192,7 +194,7 @@ function BlogBoard() {
       {UserDetail.role === "admin" && (
         <div>
           <h1 className="text-3xl text-center font-bold mb-3">Create Blog</h1>
-          <form onSubmit={(e)=>handleForm(e)}>
+          <form onSubmit={(e) => handleForm(e)}>
             <label
               htmlFor="title"
               className="block text-xl font-bold mb-2 text-[#FACC15]"
@@ -228,7 +230,9 @@ function BlogBoard() {
           </form>
         </div>
       )}
-      <h1 className="text-6xl text-center font-bold mt-4 mb-5 text-white">Blogs</h1>
+      <h1 className="text-6xl text-center font-bold mt-4 mb-5 text-white">
+        Blogs
+      </h1>
       {Blogs.length === 0 ? (
         <p className="text-center text-white"> No Blogs Yet</p>
       ) : (
@@ -311,12 +315,12 @@ function BlogBoard() {
                   Post comment
                 </button>
               </form>
-              {(commentsByBlog[blog._id]?.length || 0) === 0 ? (  
+              {(commentsByBlog[blog._id]?.length || 0) === 0 ? (
                 <div className="text-lg w-full text-black text-center mt-5">
                   No comments yet
                 </div>
               ) : (
-                (commentsByBlog[blog._id] || []).map((ComBlog) => (   
+                (commentsByBlog[blog._id] || []).map((ComBlog) => (
                   <div
                     key={ComBlog._id}
                     className="w-full flex flex-col justify-between px-4 md:flex-row"
@@ -335,8 +339,8 @@ function BlogBoard() {
                       </Button>
                     )}
                   </div>
-                )) 
-              )}  
+                ))
+              )}
             </div>
           </Card>
         ))

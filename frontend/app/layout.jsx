@@ -28,7 +28,7 @@ export default function RootLayout({ children }) {
         <UserContextProvider>
           <Navbar />
           {children}
-          <Footer/>
+          <Footer />
         </UserContextProvider>
       </body>
     </html>

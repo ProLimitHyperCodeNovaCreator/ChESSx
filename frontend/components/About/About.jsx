@@ -1,36 +1,53 @@
-import Link from 'next/link';
-import React from 'react';
+import Link from "next/link";
+import React from "react";
 
 const AboutSection = () => {
   return (
-    <section id='about' className="py-20 px-4 bg-gradient-to-b from-gray-900 to-black">
+    <section
+      id="about"
+      className="py-20 px-4 bg-gradient-to-b from-gray-900 to-black"
+    >
       <div className="max-w-7xl mx-auto">
         {/* Section Header */}
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-5xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-transparent bg-clip-text mb-4">About Our Society</h2>
+          <h2 className="text-3xl md:text-5xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-transparent bg-clip-text mb-4">
+            About Our Society
+          </h2>
           <div className="w-24 h-1 bg-gradient-to-r from-yellow-400 to-orange-500 mx-auto rounded-full"></div>
         </div>
-        
+
         {/* Main Content */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Left Side: Content */}
           <div className="space-y-8">
             <div className="backdrop-blur-lg bg-white/5 border border-white/10 rounded-xl p-6 shadow-xl hover:transform hover:scale-[1.01] transition-all duration-300">
-              <h3 className="text-2xl font-semibold text-yellow-400 mb-3">Our Mission</h3>
+              <h3 className="text-2xl font-semibold text-yellow-400 mb-3">
+                Our Mission
+              </h3>
               <p className="text-gray-300 leading-relaxed">
-                The Chemical Engineering Student Society aims to foster a vibrant community where students can develop professionally, collaborate on innovative projects, and establish connections with industry leaders that will shape their careers.
+                The Chemical Engineering Student Society aims to foster a
+                vibrant community where students can develop professionally,
+                collaborate on innovative projects, and establish connections
+                with industry leaders that will shape their careers.
               </p>
             </div>
-            
+
             <div className="backdrop-blur-lg bg-white/5 border border-white/10 rounded-xl p-6 shadow-xl hover:transform hover:scale-[1.01] transition-all duration-300">
-              <h3 className="text-2xl font-semibold text-yellow-400 mb-3">What We Do</h3>
+              <h3 className="text-2xl font-semibold text-yellow-400 mb-3">
+                What We Do
+              </h3>
               <p className="text-gray-300 leading-relaxed">
-                We organize technical workshops, research symposiums, networking events, and mentorship programs to bridge the gap between classroom theory and real-world applications in chemical engineering.
+                We organize technical workshops, research symposiums, networking
+                events, and mentorship programs to bridge the gap between
+                classroom theory and real-world applications in chemical
+                engineering.
               </p>
             </div>
-            
+
             <div className="backdrop-blur-lg bg-white/5 border border-white/10 rounded-xl p-6 shadow-xl hover:transform hover:scale-[1.01] transition-all duration-300">
-              <h3 className="text-2xl font-semibold text-yellow-400 mb-3">Our Values</h3>
+              <h3 className="text-2xl font-semibold text-yellow-400 mb-3">
+                Our Values
+              </h3>
               <div className="grid md:grid-cols-2 grid-cols-1 gap-4 mt-4">
                 <div className="flex  items-center space-x-3">
                   <div className="w-10 h-10  rounded-full bg-gradient-to-r from-yellow-500 to-orange-500 flex items-center justify-center shadow-lg">
@@ -59,52 +76,69 @@ const AboutSection = () => {
               </div>
             </div>
           </div>
-          
+
           <div className="relative">
             {/* gradient background elements for theme */}
             <div className="absolute -z-10 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-yellow-500/10 blur-3xl rounded-full"></div>
             <div className="absolute -z-10 top-0 right-0 w-40 h-40 bg-orange-500/10 blur-3xl rounded-full"></div>
-            
+
             {/* Main content card */}
             <div className="backdrop-blur-lg bg-white/10 border border-white/10 rounded-2xl p-8 shadow-2xl relative overflow-hidden">
               <div className="absolute -right-16 -top-16 w-32 h-32 bg-gradient-to-br from-yellow-400/20 to-orange-500/20 blur-2xl rounded-full"></div>
-              
-              <h3 className="text-2xl font-semibold text-white mb-8">Our Impact</h3>
-              
+
+              <h3 className="text-2xl font-semibold text-white mb-8">
+                Our Impact
+              </h3>
+
               <div className="grid grid-cols-2 gap-6">
                 <div className="text-center">
-                  <div className="text-4xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-transparent bg-clip-text">150+</div>
+                  <div className="text-4xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-transparent bg-clip-text">
+                    150+
+                  </div>
                   <p className="text-gray-300 mt-2">Active Members</p>
                 </div>
                 <div className="text-center">
-                  <div className="text-4xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-transparent bg-clip-text">10+</div>
+                  <div className="text-4xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-transparent bg-clip-text">
+                    10+
+                  </div>
                   <p className="text-gray-300 mt-2">Annual Events</p>
                 </div>
                 <div className="text-center">
-                  <div className="text-4xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-transparent bg-clip-text">10+</div>
+                  <div className="text-4xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-transparent bg-clip-text">
+                    10+
+                  </div>
                   <p className="text-gray-300 mt-2">Industry Partners</p>
                 </div>
                 <div className="text-center">
-                  <div className="text-4xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-transparent bg-clip-text">77%</div>
+                  <div className="text-4xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-transparent bg-clip-text">
+                    77%
+                  </div>
                   <p className="text-gray-300 mt-2">Placement Rate</p>
                 </div>
               </div>
-              
+
               <div className="mt-10 p-4 bg-white/5 rounded-xl border border-white/5">
-                <h4 className="text-lg font-medium text-yellow-400 mb-3">Join Our Community</h4>
+                <h4 className="text-lg font-medium text-yellow-400 mb-3">
+                  Join Our Community
+                </h4>
                 <p className="text-gray-300 text-sm mb-5">
-                  Membership is open to all chemical engineering students. Join us to expand your network and enhance your professional development.
+                  Membership is open to all chemical engineering students. Join
+                  us to expand your network and enhance your professional
+                  development.
                 </p>
-                <Link href={"https://www.linkedin.com/company/chemical-engineering-students-society-chessx-iit-patna/"} target='_blank'
-       className="md:px-8 md:py-3 py-2 px-3 text-sm bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-semibold rounded-lg shadow-lg hover:shadow-orange-500/20 transition duration-300 transform "
-     >
-       Connect Now
-     </Link>
+                <Link
+                  href={
+                    "https://www.linkedin.com/company/chemical-engineering-students-society-chessx-iit-patna/"
+                  }
+                  target="_blank"
+                  className="md:px-8 md:py-3 py-2 px-3 text-sm bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-semibold rounded-lg shadow-lg hover:shadow-orange-500/20 transition duration-300 transform "
+                >
+                  Connect Now
+                </Link>
               </div>
             </div>
           </div>
         </div>
-        
       </div>
     </section>
   );

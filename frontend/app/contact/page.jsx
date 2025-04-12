@@ -148,7 +148,6 @@ export default function ContactPage() {
             {/* Map Section later we add map location of iitp if needed */}
             <MapLocation />
           </div>
-          
         </div>
       </div>
     </div>

@@ -1,10 +1,9 @@
 import React from "react";
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 const HeroTitle = () => {
-
-    const router = useRouter();
+  const router = useRouter();
 
   return (
     <>
@@ -18,7 +17,8 @@ const HeroTitle = () => {
           through innovation, collaboration and excellence.
         </p>
         <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-          <Link href={"#about"}
+          <Link
+            href={"#about"}
             className="px-8 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-semibold rounded-lg shadow-lg hover:shadow-orange-500/20 
       transition duration-300 transform hover:-translate-y-1"
           >
@@ -48,7 +48,10 @@ duration-300"
           Instagram
         </Link>
         <Link
-          href={"https://www.linkedin.com/company/chemical-engineering-students-society-chessx-iit-patna/"} target="_blank"
+          href={
+            "https://www.linkedin.com/company/chemical-engineering-students-society-chessx-iit-patna/"
+          }
+          target="_blank"
           className="cursor-pointer hover:text-white transition-colors"
         >
           LinkedIn

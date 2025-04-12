@@ -1,8 +1,8 @@
-'use client'
-import React, { useEffect, useState } from 'react';
+"use client";
+import React, { useEffect, useState } from "react";
 import { get } from "@/services/ApiEndPoints";
-import { DataTable } from './data-table';
-import { columns } from './columns'; 
+import { DataTable } from "./data-table";
+import { columns } from "./columns";
 
 function showUsers() {
   const [Users, setUsers] = useState([]);
@@ -23,13 +23,15 @@ function showUsers() {
 
   useEffect(() => {
     fetchUsers();
-  },[]);
+  }, []);
   return (
-    <div className='p=8'>
-      <h1 className="text-center font-bold text-6xl text-yellow-400 m-4">Users</h1>
+    <div className="p=8">
+      <h1 className="text-center font-bold text-6xl text-yellow-400 m-4">
+        Users
+      </h1>
       <DataTable columns={columns} data={Users} />
     </div>
-  )
+  );
 }
 
-export default showUsers
+export default showUsers;

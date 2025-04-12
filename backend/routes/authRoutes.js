@@ -42,12 +42,14 @@ router.get("/logout", (req, res) => {
     res.clearCookie("token", {
       httpOnly: true,
       sameSite: "Lax",
-      secure: process.env.NODE_ENV === "production",  
+      secure: process.env.NODE_ENV === "production",
     });
 
     res.status(200).json({ message: "Logged out successfully" });
   } catch (error) {
-    res.status(500).json({ message: "Error during logout", error: error.message });
+    res
+      .status(500)
+      .json({ message: "Error during logout", error: error.message });
   }
 });
 

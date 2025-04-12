@@ -2,7 +2,6 @@
 import React, { useState } from "react";
 import { toast } from "react-hot-toast";
 
-
 function Login() {
   const [loading, setLoading] = useState(false);
   const handleGoogleLogin = () => {

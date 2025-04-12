@@ -1,20 +1,19 @@
 import React from "react";
 import {
-    AlignCenter,
-    AlignLeft,
-    AlignRight,
-    Bold,
-    Heading1,
-    Heading2,
-    Heading3,
-    Highlighter,
-    Italic,
-    List,
-    ListOrdered,
-    Strikethrough,
-  } from "lucide-react";
-  import { Toggle } from "../ui/toggle";
-
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  Bold,
+  Heading1,
+  Heading2,
+  Heading3,
+  Highlighter,
+  Italic,
+  List,
+  ListOrdered,
+  Strikethrough,
+} from "lucide-react";
+import { Toggle } from "../ui/toggle";
 
 function Menu({ editor }) {
   if (!editor) return null;
@@ -81,7 +80,6 @@ function Menu({ editor }) {
       preesed: editor.isActive("highlight"),
     },
   ];
-
 
   return (
     <div className="border rounded-md p-1 mb-1 bg-slate-50 space-x-2 z-50">

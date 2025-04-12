@@ -15,12 +15,15 @@ export const UserContextProvider = ({ children }) => {
   async function userMessage(name, email, subject, message) {
     setBtnLoading(true);
     try {
-      const { data } = await axios.post(`${process.env.NEXT_PUBLIC_SERVER}/user/message`, {
-        email,
-        name,
-        subject,
-        message,
-      });
+      const { data } = await axios.post(
+        `${process.env.NEXT_PUBLIC_SERVER}/user/message`,
+        {
+          email,
+          name,
+          subject,
+          message,
+        }
+      );
 
       setBtnLoading(false);
       toast.success(data.message);
@@ -31,17 +34,19 @@ export const UserContextProvider = ({ children }) => {
     }
   }
 
-
-  async function  userOrder(name , roll , size , color , quantity){
+  async function userOrder(name, roll, size, color, quantity) {
     setBtnLoading(true);
     try {
-      const { data } = await axios.post(`${process.env.NEXT_PUBLIC_SERVER}/user/order`, {
-        name,
-        roll,
-        size,
-        color,
-        quantity,
-      });
+      const { data } = await axios.post(
+        `${process.env.NEXT_PUBLIC_SERVER}/user/order`,
+        {
+          name,
+          roll,
+          size,
+          color,
+          quantity,
+        }
+      );
       toast.success(data.message);
       setBtnLoading(false);
     } catch (error) {
@@ -50,10 +55,8 @@ export const UserContextProvider = ({ children }) => {
     }
   }
 
-
-
   return (
-    <UserContext.Provider value={{ BtnLoading, userMessage , userOrder }}>
+    <UserContext.Provider value={{ BtnLoading, userMessage, userOrder }}>
       {children}
       <Toaster />
     </UserContext.Provider>

@@ -16,11 +16,16 @@ const events = [
 
 export default function EventPage() {
   return (
-    <section id="events" className="relative w-full bg-gradient-to-tr from-zinc-900 to-gray-900 text-white overflow-hidden py-16">
+    <section
+      id="events"
+      className="relative w-full bg-gradient-to-tr from-zinc-900 to-gray-900 text-white overflow-hidden py-16"
+    >
       <div className="absolute inset-0 md:bg-[radial-gradient(circle_at_top_left,_rgba(255,115,0,0.3),_transparent_50%)]"></div>
       <div className="absolute inset-0 md:bg-[radial-gradient(circle_at_bottom_right,_rgba(255,180,0,0.2),_transparent_50%)]"></div>
       <div className="max-w-6xl my-10 mx-auto px-6 text-center">
-        <h2 className="md:text-6xl text-5xl font-bold text-yellow-400">Annual Events</h2>
+        <h2 className="md:text-6xl text-5xl font-bold text-yellow-400">
+          Annual Events
+        </h2>
         <p className="text-lg text-gray-300 mt-2">
           Stay updated with the latest events and workshops.
         </p>
@@ -33,17 +38,17 @@ export default function EventPage() {
           spaceBetween={20}
           loop={true}
           autoplay={{
-            delay: 0, 
+            delay: 0,
             disableOnInteraction: false,
-            pauseOnMouseEnter: true, 
+            pauseOnMouseEnter: true,
           }}
-          freeMode={true} 
-          keyboard={{ enabled: true }} 
-          speed={5000} 
-          allowTouchMove={true} // for drag 
+          freeMode={true}
+          keyboard={{ enabled: true }}
+          speed={5000}
+          allowTouchMove={true} // for drag
           className="w-full cursor-grab active:cursor-grabbing"
         >
-          {[...events, ...events, ...events].map((event, index) => ( 
+          {[...events, ...events, ...events].map((event, index) => (
             <SwiperSlide key={index} className="!w-[300px]">
               <div className="bg-gray-900 rounded-xl shadow-md overflow-hidden p-4 flex flex-col items-center text-center">
                 <Image

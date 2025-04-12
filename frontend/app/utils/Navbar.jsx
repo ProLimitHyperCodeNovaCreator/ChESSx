@@ -27,7 +27,7 @@ const Navbar = () => {
         const response = await get("/user/user");
         if (response.status === 200) {
           const userData = await response.data.user;
-          setUserDetails(userData); 
+          setUserDetails(userData);
           console.log("User data:", userData);
         } else {
           console.error("Failed to fetch user data:", response.statusText);
@@ -42,7 +42,7 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const navLinks = useMemo(()=>{
+  const navLinks = useMemo(() => {
     const Links = [
       { href: "/", label: "Home" },
       { href: "#events", label: "Events" },
@@ -52,13 +52,12 @@ const Navbar = () => {
       { href: "/order", label: "Shop" },
     ];
 
-    if(UserDetails?.role === "admin") {
+    if (UserDetails?.role === "admin") {
       Links.push({ href: "/showUsers", label: "Show Users" });
     }
 
     return Links;
-  },[UserDetails?.role]);
-
+  }, [UserDetails?.role]);
 
   return (
     <nav
@@ -92,13 +91,23 @@ const Navbar = () => {
       {/* Mobile Menu */}
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="md:hidden text-yellow-500">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden text-yellow-500"
+          >
             <Menu className="h-5 w-5" />
           </Button>
         </SheetTrigger>
-        <SheetContent side="right" aria-describedby={undefined} className="bg-gray-900 text-white py-10 z-[1010]">
+        <SheetContent
+          side="right"
+          aria-describedby={undefined}
+          className="bg-gray-900 text-white py-10 z-[1010]"
+        >
           <SheetHeader>
-            <SheetTitle className="text-2xl text-yellow-300 absolute left-0 px-10">Menu</SheetTitle>
+            <SheetTitle className="text-2xl text-yellow-300 absolute left-0 px-10">
+              Menu
+            </SheetTitle>
           </SheetHeader>
           <div className="flex flex-col space-y-4 px-5 mt-16">
             {navLinks.map(({ href, label }) => (
