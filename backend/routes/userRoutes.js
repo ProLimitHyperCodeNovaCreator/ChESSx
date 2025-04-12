@@ -2,10 +2,12 @@ const express = require("express");
 const router = express.Router();
 const fs = require("fs");
 const path = require("path");
-const XLSX = require("xlsx");
-const { validateModel, userConcern } = require("../models/userConcern");
 const dotenv = require("dotenv");
+const ExcelJS = require("exceljs"); 
+
+const { validateModel, userConcern } = require("../models/userConcern");
 const { validateUserOrder, UserOrder } = require("../models/userOrder");
+const requireAuth = require("../middlewares/isAuth");
 const verify = require("../middlewares/authMiddleware");
 const roleVerify = require("../middlewares/roleMiddleware");
 const { userPanel, showBlogs, writeComment, showComments, commentDelete, likeBlog } = require('../controllers/userControls');
@@ -24,6 +26,7 @@ router.delete("/deleteComment/:commentId/:blogId",verify, roleVerify("admin","us
 
 
 const FILE_PATH = path.join(__dirname, "../orders.xlsx");
+
 router.post("/message", async (req, res) => {
   try {
     const validationResult = validateModel(req.body);
@@ -32,8 +35,8 @@ router.post("/message", async (req, res) => {
       return res.status(500).json({ message: "Validation function error" });
     }
 
-    const { error } = validationResult; // ✅ Properly destructuring `error`
-    
+    const { error } = validationResult;
+
     if (error) {
       return res.status(400).json({
         message: error.details.map((err) => err.message).join(", "),
@@ -49,18 +52,17 @@ router.post("/message", async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
-   // console.error(error);
   }
 });
 
-router.post("/order", async (req, res) => { // later add auth required for this route
+router.post("/order", async (req, res) => {
   try {
     const validateOrder = validateUserOrder(req.body);
     if (!validateOrder) {
       return res.status(500).json({ message: "Validation function error" });
     }
-    const { error } = validateOrder;
 
+    const { error } = validateOrder;
     if (error) {
       return res.status(400).json({
         message: error.details.map((err) => err.message).join(", "),
@@ -71,31 +73,38 @@ router.post("/order", async (req, res) => { // later add auth required for this 
     await order.save();
 
     const orders = await UserOrder.find();
-    
-            if (!orders.length) {
-                return res.status(404).send("No orders found");
-            }
-    
-            // Convert MongoDB data to a JSON array
-            const ordersData = orders.map((order) => ({
-                // "Order ID": order._id.toString(),
-                "Customer Name": order.name,
-                "Roll no": order.roll,
-                Size: order.size,
-                Quantity: order.quantity,
-                Colour: order.color,
-                Date: order.createdAt.toISOString().split("T")[0], // Format date
-            }));
-    
-            // Create a new workbook and worksheet
-            const workbook = XLSX.utils.book_new();
-            const worksheet = XLSX.utils.json_to_sheet(ordersData);
-    
-            // Append worksheet to workbook
-            XLSX.utils.book_append_sheet(workbook, worksheet, "Orders");
-    
-            // Save Excel file to your predefined location
-            XLSX.writeFile(workbook, FILE_PATH);
+    if (!orders.length) {
+      return res.status(404).send("No orders found");
+    }
+
+    // Create a new workbook
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet("Orders");
+
+    // Define header
+    worksheet.columns = [
+      { header: "Customer Name", key: "name", width: 20 },
+      { header: "Roll no", key: "roll", width: 15 },
+      { header: "Size", key: "size", width: 10 },
+      { header: "Quantity", key: "quantity", width: 10 },
+      { header: "Colour", key: "color", width: 15 },
+      { header: "Date", key: "date", width: 15 },
+    ];
+
+    // Add data rows
+    orders.forEach((order) => {
+      worksheet.addRow({
+        name: order.name,
+        roll: order.roll,
+        size: order.size,
+        quantity: order.quantity,
+        color: order.color,
+        date: order.createdAt.toISOString().split("T")[0],
+      });
+    });
+
+    // Write file
+    await workbook.xlsx.writeFile(FILE_PATH);
 
     res.status(201).json({
       message: "Order Placed successfully",
@@ -107,6 +116,8 @@ router.post("/order", async (req, res) => { // later add auth required for this 
   }
 });
 
-
+router.get("/profile", requireAuth, (req, res) => {
+  res.send(`Welcome ${req.user.name}`);
+});
 
 module.exports = router;

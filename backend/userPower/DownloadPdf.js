@@ -1,21 +1,18 @@
-// Required packages
-const puppeteer = require("puppeteer"); // For PDF generation
+const puppeteer = require("puppeteer");
 const path = require("path");
 const fs = require("fs");
-const XLSX = require("xlsx");
+const ExcelJS = require("exceljs");
 
-// Define the paths where files will be saved
-const FILE_PATH = path.join(__dirname, "../orders.xlsx"); // Missing this line
+const FILE_PATH = path.join(__dirname, "../orders.xlsx");
 const PDF_PATH = path.join(__dirname, "../orders.pdf");
 
-// Function to generate PDF from order data
+// Function to generate PDF from JSON data
 const generatePDF = async (jsonData) => {
   try {
     const browser = await puppeteer.launch({ headless: true });
     const page = await browser.newPage();
 
-    // Create HTML content for PDF
-    let htmlContent = `
+    const htmlContent = `
       <!DOCTYPE html>
       <html>
         <head>
@@ -60,37 +57,46 @@ const generatePDF = async (jsonData) => {
   }
 };
 
-// Function to download the PDF
+// Main function to handle download route
 const DownloadPDF = async (req, res) => {
   try {
-    // Check if the Excel file exists
     if (!fs.existsSync(FILE_PATH)) {
-      return res
-        .status(404)
-        .send("Excel file not found. Please generate it first.");
+      return res.status(404).send("Excel file not found. Please generate it first.");
     }
 
-    // Read from the Excel file
-    const workbook = XLSX.readFile(FILE_PATH);
-    const sheetName = workbook.SheetNames[0];
-    const worksheet = workbook.Sheets[sheetName];
-    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+    // Read Excel using ExcelJS
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.readFile(FILE_PATH);
+    const worksheet = workbook.worksheets[0];
+
+    const headers = [];
+    const jsonData = [];
+
+    worksheet.eachRow((row, rowNumber) => {
+      const rowValues = row.values.slice(1); // Skip first empty cell
+      if (rowNumber === 1) {
+        headers.push(...rowValues);
+      } else {
+        const rowObject = {};
+        headers.forEach((header, index) => {
+          rowObject[header] = rowValues[index];
+        });
+        jsonData.push(rowObject);
+      }
+    });
 
     if (!jsonData.length) {
       return res.status(404).send("No data found to generate PDF");
     }
 
-    // Generate the PDF
     await generatePDF(jsonData);
 
-    // Send the PDF file to the user
     res.download(PDF_PATH, "orders.pdf", (err) => {
       if (err) {
         console.error("PDF download error:", err);
         res.status(500).send("Error downloading PDF");
       }
-      // Optionally delete the PDF after sending
-      // fs.unlinkSync(PDF_PATH);
+      // fs.unlinkSync(PDF_PATH); // Optional delete
     });
   } catch (error) {
     console.error("Error generating PDF:", error);
