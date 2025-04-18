@@ -8,7 +8,7 @@ function Login() {
     if (loading) return;
     setLoading(true);
     toast("Redirecting to Google...");
-    window.location.href = "http://localhost:7001/api/auth/google";
+    window.location.href = `${process.env.NEXT_PUBLIC_SERVER}/api/auth/google`;
   };
 
   return (

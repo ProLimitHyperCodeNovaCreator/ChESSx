@@ -2,11 +2,11 @@ import axios from "axios";
 import toast from "react-hot-toast";
 
 const instance = axios.create({
-  baseURL: "http://localhost:7001",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  withCredentials: true,
+    baseURL: `${process.env.NEXT_PUBLIC_SERVER}`,
+    headers:{
+        'Content-Type': 'application/json'
+    },
+    withCredentials: true
 });
 
 instance.interceptors.response.use(
