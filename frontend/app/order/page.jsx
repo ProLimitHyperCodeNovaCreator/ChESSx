@@ -1,8 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { UserData } from "../context/userContext";
 import axios from "axios";
+import { get, post } from "@/services/ApiEndPoints";
+import { useRouter } from "next/navigation";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 // later we will add the auth required for this page.
 // also below three button only vision for admin we will add this check later after auth function created.
@@ -14,6 +18,45 @@ export default function OrderForm() {
     color: "GREEN",
     quantity: 1,
   });
+  const [userData, setUserData] = useState(null);
+  const router = useRouter();
+  const [live, setLive] = useState(false);
+
+  useEffect(()=>{
+    const init = async () => {
+      try {
+        const [useRes, liveStatus] = await Promise.all([
+          get("/user/user"),
+          get("/user/getLiveStatus"),
+        ]);
+        setUserData(useRes.data.user);
+        setLive(liveStatus.data.liveStatus);
+      } catch (error) {
+        if (error.status === 401) {
+          router.push("/login");
+          toast.error("You need to be logged in");
+        } else {
+          console.error("Error fetching user data:", error);
+        }
+      } 
+    };
+    init();
+  },[]);
+
+  const handleLiveToggle = async (status) => {
+    try {
+      const response = await post("/admin/toggleLiveState", { liveStatus: status });
+      if (response.status === 200) {
+        toast.success("Live status updated successfully!");
+        console.log("Live status updated successfully:", response.data);
+      } else {
+        toast.error("Failed to update live status.");
+      }
+    } catch (error) {
+      console.error("Error updating live status:", error);
+      toast.error("Error updating live status. Please try again.");
+    }
+  };
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value.toUpperCase() });
@@ -114,6 +157,15 @@ export default function OrderForm() {
       <div className="absolute inset-0 md:bg-[radial-gradient(circle_at_top_left,_rgba(255,115,0,0.3),_transparent_50%)]"></div>
       <div className="absolute inset-0 md:bg-[radial-gradient(circle_at_bottom_right,_rgba(255,180,0,0.2),_transparent_50%)]"></div>
 
+      <div className="flex justify-center absolute md:top-16 md:right-8 top-6 right-4">
+          {(userData && userData.role === "admin") && (
+            <div className="flex flex-col items-center justify-center space-y-2">
+              <Switch checked={live} onCheckedChange={() => {handleLiveToggle(!live); setLive(!live);}} id="edit-mode" />
+              <Label htmlFor="edit-mode">{live ? "Close Form" : "Go Live"}</Label>
+            </div>
+          )}
+      </div>
+
       {/* Header Section */}
       <div className="text-center mb-12 relative z-[1000]">
         <h1 className="text-4xl md:text-5xl font-bold text-white">
@@ -124,6 +176,12 @@ export default function OrderForm() {
           time and look forward to processing your request!
         </p>
       </div>
+
+      
+        <div className="mb-3 text-sm text-yellow-400 text-center italic h-10">
+          {live ? " " : "⚠️ Form is currently closed. Toggle 'Go Live' to enable it."}
+        </div>
+      
 
       <div className="w-full max-w-md bg-gray-900 border border-yellow-400 p-6 rounded-xl relative z-[1000] shadow-lg ">
         <h2 className="text-2xl font-bold text-white text-center mb-4">
@@ -182,14 +240,16 @@ export default function OrderForm() {
           />
           <button
             type="submit"
-            className="bg-yellow-500 text-black font-semibold p-3 rounded-lg hover:bg-yellow-600  transition"
+            className={`bg-yellow-500 text-black font-semibold p-3 rounded-lg transition ${!live ? "opacity-50 cursor-not-allowed" : "hover:bg-yellow-600"}`}
+            disabled={!live}
           >
             Submit Order
           </button>
         </form>
 
-        {/* these two buttons only see when user role is admin. for now they see to every user */}
-        <div
+        {userData?.role ==="admin" && (
+          <>
+            <div
           onClick={handleDownloadFile}
           className="px-3 rounded-lg py-2 bg-yellow-400 text-center hover:bg-yellow-500 cursor-pointer text-black font-mono mt-10 "
         >
@@ -207,6 +267,8 @@ export default function OrderForm() {
         >
           DownLoad as PDF
         </div>
+          </>
+        )}
       </div>
     </div>
   );

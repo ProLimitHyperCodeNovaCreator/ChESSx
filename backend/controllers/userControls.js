@@ -1,6 +1,9 @@
 const blogModel = require("../models/blogModels");
 const commentModel = require("../models/commentModels");
 const userModel = require("../models/userModels");
+const teamModel = require("../models/teamsSection");
+const siteStatusModel = require("../models/siteState");
+
 
 const userPanel = async (req, res) => {
   try {
@@ -24,11 +27,22 @@ const userPanel = async (req, res) => {
 };
 
 const showBlogs = async (req, res) => {
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 5;
+
   try {
-    const blogs = await blogModel.find();
-    res
-      .status(200)
-      .json({ message: "Blogs loaded successfully", blogs: blogs });
+    const blogs = await blogModel.find()
+      .sort({ createdAt: -1 }) 
+      .skip((page - 1) * limit)
+      .limit(limit);
+
+    const total = await blogModel.countDocuments();
+
+    res.status(200).json({
+      blogs,
+      currentPage: page,
+      totalPages: Math.ceil(total / limit),
+    });
   } catch (error) {
     res
       .status(500)
@@ -64,15 +78,25 @@ const writeComment = async (req, res) => {
 };
 
 const showComments = async (req, res) => {
+  const id = req.query.id;
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 10;
   try {
-    const blogId = req.params.id;
-    const blogs = await blogModel.findById(blogId).populate("comments");
-    res
-      .status(200)
-      .json({
-        message: "comments loaded successfully",
-        comments: blogs.comments || [],
-      });
+    const [comments, totalComments] = await Promise.all([
+      commentModel
+        .find({ blog: id })
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .populate("user", "name email"),
+      commentModel.countDocuments({ blog: id }),
+    ]); 
+    res.status(200).json({
+      message: "Comments fetched successfully",
+      comments,
+      currentPage: page,
+      totalPages: Math.ceil(totalComments / limit),
+    });
   } catch (error) {
     res
       .status(500)
@@ -133,6 +157,29 @@ const likeBlog = async (req, res) => {
   res.status(200).json({ message: alreadyLiked ? "Unliked" : "Liked" });
 };
 
+const showTeam = async (req, res) => {
+  try {
+    const team = await teamModel.find();
+    res.status(200).json({ message: "Team loaded successfully", team });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "internal server error", error: error.message });
+  }
+};
+
+const getLiveSatus = async (req, res) => {
+  try {
+    const settings = await siteStatusModel.findOne();
+    res.status(200).json({message: "Fetched the form status", liveStatus: settings?.formLive });
+  } catch (error) {
+    console.error(error);
+    res
+      .status(500)
+      .json({ message: "Internal Server Error", error: error.message });
+  }
+};
+
 module.exports = {
   userPanel,
   showBlogs,
@@ -140,4 +187,6 @@ module.exports = {
   showComments,
   commentDelete,
   likeBlog,
+  showTeam,
+  getLiveSatus,
 };

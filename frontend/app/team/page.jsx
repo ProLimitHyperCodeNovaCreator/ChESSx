@@ -2,17 +2,38 @@
 
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
-import { Linkedin, Mail, Instagram } from "lucide-react";
+// import { Linkedin, Mail, Instagram } from "lucide-react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import TeamCards from "./teamMemberCards";
+import {get} from "@/services/ApiEndPoints"; 
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 const TeamPage = () => {
   // Refs for animations
   const headerRef = useRef(null);
-  const teamGridRef = useRef(null);
+  // const teamGridRef = useRef(null);
   const joinSectionRef = useRef(null);
-  const teamMemberRefs = useRef([]);
+  // const teamMemberRefs = useRef([]);
+  const [userDetails, setUserDetails] = React.useState({});
+  const [teamMembers, setTeamMembers] = React.useState([]);
+  const [editing, setEditing] = React.useState(false);
+
+  useEffect(()=>{
+    const init = async () => {
+      const [userData, teamData] = await Promise.all([
+        get("/user/user"),
+        get("/user/showteam"),
+      ]);
+      console.log(teamData.data.team);
+      console.log(userData.data.user);
+      setUserDetails(userData.data.user);
+      setTeamMembers(teamData.data.team);
+    }
+    init();
+  },[]);
 
   // Register ScrollTrigger plugin
   useEffect(() => {
@@ -20,74 +41,7 @@ const TeamPage = () => {
       gsap.registerPlugin(ScrollTrigger);
     }
   }, []);
-
-  // Team member data
-  const teamMembers = [
-    {
-      name: "Dr. Sanjay Kumar",
-      role: "Faculty Advisor",
-      image: "/api/placeholder/400/400",
-      linkedin: "https://linkedin.com",
-      email: "mailto:sanjay@iitp.ac.in",
-      instagram: "https://instagram.com",
-    },
-    {
-      name: "Rahul Sharma",
-      role: "President",
-      image: "/api/placeholder/400/400",
-      linkedin: "https://linkedin.com",
-      email: "mailto:rahul@chessx.iitp.ac.in",
-      instagram: "https://instagram.com",
-    },
-    {
-      name: "Priya Patel",
-      role: "Vice President",
-      image: "/api/placeholder/400/400",
-      linkedin: "https://linkedin.com",
-      email: "mailto:priya@chessx.iitp.ac.in",
-      instagram: "https://instagram.com",
-    },
-    {
-      name: "Amit Singh",
-      role: "Secretary",
-      image: "/api/placeholder/400/400",
-      linkedin: "https://linkedin.com",
-      email: "mailto:amit@chessx.iitp.ac.in",
-      instagram: "https://instagram.com",
-    },
-    {
-      name: "Neha Gupta",
-      role: "Treasurer",
-      image: "/api/placeholder/400/400",
-      linkedin: "https://linkedin.com",
-      email: "mailto:neha@chessx.iitp.ac.in",
-      instagram: "https://instagram.com",
-    },
-    {
-      name: "Vikram Reddy",
-      role: "Technical Head",
-      image: "/api/placeholder/400/400",
-      linkedin: "https://linkedin.com",
-      email: "mailto:vikram@chessx.iitp.ac.in",
-      instagram: "https://instagram.com",
-    },
-    {
-      name: "Ananya Joshi",
-      role: "Events Coordinator",
-      image: "/api/placeholder/400/400",
-      linkedin: "https://linkedin.com",
-      email: "mailto:ananya@chessx.iitp.ac.in",
-      instagram: "https://instagram.com",
-    },
-    {
-      name: "Rohan Verma",
-      role: "Public Relations",
-      image: "/api/placeholder/400/400",
-      linkedin: "https://linkedin.com",
-      email: "mailto:rohan@chessx.iitp.ac.in",
-      instagram: "https://instagram.com",
-    },
-  ];
+  
 
   // Initialize animations
   useEffect(() => {
@@ -98,31 +52,6 @@ const TeamPage = () => {
       duration: 1,
       stagger: 0.2,
       ease: "power3.out",
-    });
-
-    // Team members animation with ScrollTrigger
-    teamMemberRefs.current.forEach((member, index) => {
-      gsap.fromTo(
-        member,
-        {
-          y: 50,
-          opacity: 0,
-          scale: 0.9,
-        },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 0.8,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: member,
-            start: "top bottom-=100",
-            toggleActions: "play none none none",
-          },
-          delay: (index % 4) * 0.1, // Stagger effect by row
-        }
-      );
     });
 
     // Join section animation
@@ -158,12 +87,14 @@ const TeamPage = () => {
   return (
     <div className="bg-black min-h-screen text-white py-16 px-4 relative overflow-hidden">
       {/* Logo */}
-      <div className="absolute top-8 left-8 z-10">
-        <Image src="/Logo.png" alt="ChESSx Logo" width={120} height={60} />
+      <div className="md:absolute rounded-full overflow-hidden md:top-8 md:left-8 z-10 flex items-center justify-center">
+        <div className="w-120 h-auto rounded-full overflow-hidden">
+          <Image src="/Logo.png" alt="ChESSx Logo" width={120} height={60} />
+        </div>
       </div>
 
       {/* Header Section */}
-      <div ref={headerRef} className="max-w-7xl mx-auto mb-20 text-center">
+      <div ref={headerRef} className="max-w-7xl mx-auto md:mb-20 mb-8 mt-6 text-center ">
         <h1 className="text-4xl md:text-6xl font-bold mb-4">
           <span className="bg-clip-text text-transparent bg-gradient-to-r from-yellow-400 to-orange-500">
             Our Team
@@ -175,61 +106,19 @@ const TeamPage = () => {
           engineering at IIT Patna.
         </p>
       </div>
+      <div className="flex justify-center absolute md:top-16 md:right-8 top-6 right-4">
+        {(userDetails && userDetails.role === "admin") && (
+          <div className="flex items-center space-x-2">
+            <Label htmlFor="edit-mode">{editing ? "Edit Mode" : "View Mode"}</Label>
+            <Switch checked={editing} onCheckedChange={() => setEditing(!editing)} id="edit-mode" />
+          </div>
+        )}
+      </div>
+      
 
       {/* Team Grid */}
-      <div ref={teamGridRef} className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {teamMembers.map((member, index) => (
-            <div
-              key={index}
-              ref={(el) => (teamMemberRefs.current[index] = el)}
-              className="bg-gradient-to-b from-black to-gray-900 border border-gray-800 rounded-xl overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-orange-500/20 team-card"
-            >
-              <div className="relative">
-                <div className="aspect-square overflow-hidden">
-                  <Image
-                    src={member.image}
-                    alt={member.name}
-                    width={400}
-                    height={400}
-                    className="object-cover w-full h-full transition-transform duration-500 hover:scale-110"
-                  />
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
-              </div>
-
-              <div className="p-6">
-                <h3 className="font-bold text-xl mb-1">{member.name}</h3>
-                <p className="text-orange-400 font-medium mb-4">
-                  {member.role}
-                </p>
-
-                <div className="flex space-x-3">
-                  <Link
-                    href={member.linkedin}
-                    className="w-8 h-8 rounded-full bg-white/5 hover:bg-orange-500/20 flex items-center justify-center border border-white/10 transition-colors duration-300"
-                  >
-                    <Linkedin size={16} className="text-orange-400" />
-                  </Link>
-                  <Link
-                    href={member.email}
-                    className="w-8 h-8 rounded-full bg-white/5 hover:bg-orange-500/20 flex items-center justify-center border border-white/10 transition-colors duration-300"
-                  >
-                    <Mail size={16} className="text-orange-400" />
-                  </Link>
-                  <Link
-                    href={member.instagram}
-                    className="w-8 h-8 rounded-full bg-white/5 hover:bg-orange-500/20 flex items-center justify-center border border-white/10 transition-colors duration-300"
-                  >
-                    <Instagram size={16} className="text-orange-400" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
+      <TeamCards team={teamMembers} edit={editing}/>
+  
       {/* Join Us Section */}
       <div
         ref={joinSectionRef}

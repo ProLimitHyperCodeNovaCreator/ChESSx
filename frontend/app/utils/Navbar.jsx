@@ -20,17 +20,22 @@ const Navbar = () => {
   const [hasScrolled, setHasScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false); // Track menu state
   const [UserDetails, setUserDetails] = useState({}); // State to store user details
+  const [liveStatus, setLiveStatus] = useState(false);
 
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const response = await get("/user/user");
-        if (response.status === 200) {
-          const userData = await response.data.user;
-          setUserDetails(userData);
-          console.log("User data:", userData);
+        const [useRes, liveStatus] = await Promise.all([
+          get("/user/user"),
+          get("/user/getLiveStatus"),
+        ]);
+        if (useRes.status === 200) {
+          setUserDetails(useRes.data.user);
         } else {
-          console.error("Failed to fetch user data:", response.statusText);
+          console.error("Failed to fetch user data:", useRes.statusText);
+        }
+        if (liveStatus.status === 200) {
+          setLiveStatus(liveStatus.data.liveStatus);
         }
       } catch (error) {
         console.error("Error fetching user data:", error);
@@ -45,16 +50,20 @@ const Navbar = () => {
   const navLinks = useMemo(() => {
     const Links = [
       { href: "/", label: "Home" },
-      { href: "#events", label: "Events" },
+      { href: "/events", label: "Events" },
       { href: "/blog", label: "Blog" },
       { href: "/contact", label: "Contact" },
       { href: "/team", label: "Team" },
-      { href: "/order", label: "Shop" },
     ];
+
+    if(UserDetails?.role === "admin" || liveStatus){
+      Links.push({ href: "/order", label: "Shop" });
+    }
 
     if (UserDetails?.role === "admin") {
       Links.push({ href: "/showUsers", label: "Show Users" });
     }
+
 
     return Links;
   }, [UserDetails?.role]);

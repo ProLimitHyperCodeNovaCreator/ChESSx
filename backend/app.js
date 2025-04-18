@@ -22,9 +22,9 @@ app.use(
     credentials: true, // Allow cookies & authentication headers
   })
 ); // for allowing cross-origin requests
+app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
 app.use(
   session({
     secret: sessionSecret,
@@ -38,15 +38,17 @@ app.use("/user", userRoutes);
 app.use("/admin", adminRoutes);
 app.use("/api/auth", authRoutes);
 
+
+
 app.get("/", (req, res) => {
   res.send("Welcome to Home");
 });
+
 
 app.get("*", async (req, res) => {
   res.status(404).json({ message: "Page not found" });
 });
 
-// end--------------------------------
 app.listen(port, (req, res) => {
   console.log(`Server is running on http://localhost:${port}`);
 });

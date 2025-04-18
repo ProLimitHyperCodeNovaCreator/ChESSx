@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { get, post, deleteRequest } from "@/services/ApiEndPoints";
 import toast from "react-hot-toast";
 import {
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import Rte from "@/components/Rte/page";
 import Spinner from "@/components/Loaders/spinner";
+import { cn } from "@/lib/utils";
 
 function BlogBoard() {
   const router = useRouter();
@@ -25,16 +26,41 @@ function BlogBoard() {
   const [commentByBlog, setCommentByBlog] = useState({}); // strictly string
   const [UserDetail, setUserDetail] = useState(null); // To fetch user deltails
   const [editorResetKey, setEditorResetKey] = useState(0); // text editor improvement
+  const [page, setPage] = useState(1); // for pagination
+  const [hasMore, setHasMore] = useState(true); // for pagination
+  const [loadingblogs, setLoadingBlogs] = useState(false); // for pagination
+  const [commentPages, setCommentPages] = useState({});
+  const [loadingComments, setLoadingComments] = useState(false);
+  const [hasMoreMap, setHasMoreMap] = useState({});
+  const observerRef = useRef(); // for pagination
+  const commentRef = useRef(); // for pagination
+
+  const fetchBlogs = async (page) => {
+    if (loadingblogs) return;
+    setLoadingBlogs(true);
+    try {
+      const response = await get(`/user/showBlogs?page=${page}&limit=5`);
+      if (response.status === 200) {
+        setBlogs((prev) => {
+          const existingIds = new Set(prev.map((b) => b._id));
+          const filtered = response.data.blogs.filter((b) => !existingIds.has(b._id));
+          return [...prev, ...filtered];
+        });
+        setHasMore(page < response.data.totalPages);
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Error fetching blogs");
+    } finally {
+      setLoadingBlogs(false);
+    }
+  };
 
   useEffect(() => {
     const init = async () => {
       try {
-        const [userRes, blogsRes] = await Promise.all([
-          get("/user/user"),
-          get("/user/showBlogs"),
-        ]);
+        const userRes = await get("/user/user");
         setUserDetail(userRes.data.user);
-        setBlogs(blogsRes.data.blogs);
       } catch (error) {
         if (error.status === 401) {
           router.push("/login");
@@ -47,7 +73,8 @@ function BlogBoard() {
       }
     };
     init();
-  }, []);
+    fetchBlogs(page);
+  }, [page]);
 
   const handleForm = async (e) => {
     try {
@@ -95,17 +122,40 @@ function BlogBoard() {
     }
   }, []);
 
-  const loadComments = useCallback(async (blogId) => {
-    try {
-      const request = await get(`/user/showComments/${blogId}`);
-      setCommentsByBlog((prev) => ({
-        ...prev,
-        [blogId]: request.data.comments,
-      }));
-    } catch (error) {
-      console.error(error);
-    }
-  }, []);
+  const loadComments = useCallback(
+    async (blogId) => {
+      const page = commentPages[blogId] || 1;
+      const hasMore = hasMoreMap[blogId] ?? true;
+      if (!blogId || loadingComments || !hasMore) return;
+      setLoadingComments(true);
+      try {
+        const response = await get(
+          `/user/showComments?page=${page}&limit=10&id=${blogId}`
+        );
+        const newComments = response.data.comments;
+        if (response.status === 200) {
+          setCommentsByBlog((prevComments) => ({
+            ...prevComments,
+            [blogId]: [...(prevComments[blogId] || []), ...newComments],
+          }));
+          setCommentPages((prev) => ({
+            ...prev,
+            [blogId]: page + 1,
+          }));
+          setHasMoreMap((prev) => ({
+            ...prev,
+            [blogId]: page < response.data.totalPages,
+          }));
+        }
+      } catch (error) {
+        console.error(error);
+        toast.error("Error fetching comments");
+      } finally {
+        setLoadingComments(false);
+      }
+    },
+    [commentPages, hasMoreMap, loadingComments]
+  );
 
   const handleComment = useCallback(
     async (e, blogId) => {
@@ -178,6 +228,36 @@ function BlogBoard() {
     [UserDetail, Blogs]
   );
 
+  const lastBlogRef = useCallback(
+    (node) => {
+      if (observerRef.current) observerRef.current.disconnect();
+
+      observerRef.current = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && hasMore) {
+          setPage((prevPage) => prevPage + 1);
+        }
+      });
+
+      if (node) observerRef.current.observe(node);
+    },
+    [hasMore]
+  );
+
+  const lastCommentRef = useCallback(
+    (node) => {
+      if (commentRef.current) commentRef.current.disconnect();
+
+      commentRef.current = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && hasMoreMap) {
+          loadComments(blogId);
+        }
+      });
+
+      if (node) commentRef.current.observe(node);
+    },
+    [hasMoreMap, loadComments, loadingComments]
+  );
+
   if (loading) {
     return (
       <>
@@ -236,8 +316,12 @@ function BlogBoard() {
       {Blogs.length === 0 ? (
         <p className="text-center text-white"> No Blogs Yet</p>
       ) : (
-        Blogs.map((blog) => (
-          <Card key={blog._id} className="mb-2">
+        Blogs.map((blog, index) => (
+          <Card
+            ref={index === Blogs.length - 1 ? lastBlogRef : null}
+            key={blog._id}
+            className="mb-2"
+          >
             <CardHeader>
               <CardTitle className="text-3xl">{blog.title}</CardTitle>
             </CardHeader>
@@ -285,11 +369,10 @@ function BlogBoard() {
               </div>
             </CardFooter>
             <div
-              className={`w-full py-2 px-3 flex flex-col items-start transition-all overflow-y-scroll duration-750 overflow-y-hidden ${
-                commentFilter === blog._id
-                  ? "max-h-[60vh]"
-                  : "max-h-[0vh] invisible"
-              }`}
+              className={cn(
+                "w-full px-3 flex flex-col items-start overflow-hidden transition-[max-height] duration-500 ease-in-out",
+                commentFilter === blog._id ? "max-h-[60vh]" : "max-h-0"
+              )}
             >
               <form
                 onSubmit={(e) => handleComment(e, blog._id)}
@@ -303,9 +386,9 @@ function BlogBoard() {
                     e.target.style.height = `${e.target.scrollHeight}px`;
                     setCommentByBlog((prev) => ({ ...prev, [blog._id]: val }));
                   }}
-                  className="w-full resize-none px-3 py-2"
+                  className="w-full resize-none px-4 py-3 text-white bg-black border border-yellow-400/30 placeholder-yellow-300 rounded-lg shadow-inner shadow-orange-500/10 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-yellow-500 transition duration-300"
                   type="text"
-                  id=""
+                  id="comment"
                   placeholder="Write your comment here."
                 ></textarea>
                 <button
@@ -316,12 +399,17 @@ function BlogBoard() {
                 </button>
               </form>
               {(commentsByBlog[blog._id]?.length || 0) === 0 ? (
-                <div className="text-lg w-full text-black text-center mt-5">
+                <div className="text-lg w-full text-black text-center mt-5 text-yellow-400">
                   No comments yet
                 </div>
               ) : (
                 (commentsByBlog[blog._id] || []).map((ComBlog) => (
                   <div
+                    ref={
+                      index === arr.length - 1
+                        ? (node) => lastCommentRef(node, blog._id)
+                        : null
+                    }
                     key={ComBlog._id}
                     className="w-full flex flex-col justify-between px-4 md:flex-row"
                   >
