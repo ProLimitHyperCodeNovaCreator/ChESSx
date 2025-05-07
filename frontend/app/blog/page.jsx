@@ -14,6 +14,8 @@ import { useRouter } from "next/navigation";
 import Rte from "@/components/Rte/page";
 import Spinner from "@/components/Loaders/spinner";
 import { cn } from "@/lib/utils";
+import ModelOverlay from "./ModelOverlay";
+import { AnimatePresence } from "framer-motion";
 
 function BlogBoard() {
   const router = useRouter();
@@ -34,6 +36,9 @@ function BlogBoard() {
   const [hasMoreMap, setHasMoreMap] = useState({});
   const observerRef = useRef(); // for pagination
   const commentRef = useRef(); // for pagination
+  const [image, setImage] = useState({ base64: null, name: '' });
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalImage, setModalImage] = useState(null);
 
   const fetchBlogs = async (page) => {
     if (loadingblogs) return;
@@ -43,7 +48,9 @@ function BlogBoard() {
       if (response.status === 200) {
         setBlogs((prev) => {
           const existingIds = new Set(prev.map((b) => b._id));
-          const filtered = response.data.blogs.filter((b) => !existingIds.has(b._id));
+          const filtered = response.data.blogs.filter(
+            (b) => !existingIds.has(b._id)
+          );
           return [...prev, ...filtered];
         });
         setHasMore(page < response.data.totalPages);
@@ -79,13 +86,14 @@ function BlogBoard() {
   const handleForm = async (e) => {
     try {
       e.preventDefault();
-      const request = await post("/admin/writeBlog", { title, content });
+      const request = await post("/admin/writeBlog", { title, content, image: image.base64 });
       const response = request.data;
       console.log(response);
       if (request.status == 200) {
         toast.success("Blog Created successfully");
         setcontent("");
         settitle("");
+        setImage(null);
         setEditorResetKey((prev) => prev + 1);
         const { data } = await get("/user/showBlogs");
         setBlogs(data.blogs);
@@ -228,6 +236,38 @@ function BlogBoard() {
     [UserDetail, Blogs]
   );
 
+  // Enhanced convertToBase64 with better validation
+async function convertToBase64(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  
+  const maxSize = 3.7 * 1024 * 1024; 
+  if (file.size > maxSize) {
+    toast.error(`File must be smaller than ${Math.round(maxSize/1024/1024)}MB`);
+    e.target.value = ''; 
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.readAsDataURL(file);
+  
+  return new Promise((resolve) => {
+    reader.onload = () => {
+      setImage({
+        base64: reader.result,
+        name: file.name,
+        size: file.size
+      });
+      resolve();
+    };
+    reader.onerror = () => {
+      toast.error("Error reading file");
+      e.target.value = '';
+    };
+  });
+}
+
   const lastBlogRef = useCallback(
     (node) => {
       if (observerRef.current) observerRef.current.disconnect();
@@ -286,9 +326,54 @@ function BlogBoard() {
               id="title"
               onChange={(e) => settitle(e.target.value)}
               value={title}
-              className="px-3 py-2 w-full border rounded shadow text-black font-bold"
+              className="px-3 py-2 w-full border rounded mb-3 shadow text-black font-bold"
               required
             />
+            <div className="space-y-2">
+              <label
+                htmlFor="image"
+                className="block text-xl font-bold mb-2 text-[#FACC15]"
+              >
+                Upload image (if any, Max 3.7MB)
+              </label>
+
+              <div className="flex items-center gap-3">
+                <label
+                  htmlFor="image"
+                  className="cursor-pointer bg-[#FACC15] hover:bg-yellow-400 text-black font-bold py-2 px-4 rounded-md transition-colors duration-300"
+                >
+                  Choose File
+                </label>
+
+                <span className="text-white truncate max-w-xs">
+                  {image ? "Selected: " + image.name : "No file chosen"}
+                </span>
+
+                {image && (
+                  <button
+                    type="button"
+                    onClick={() => setImage(null)}
+                    className="text-red-500 hover:text-red-400 ml-2"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              <input
+                type="file"
+                id="image"
+                onChange={(e) => {
+                  const file = e.target.files[0];
+                  if (file) {
+                    convertToBase64(e);
+                    setImage((prev) => ({ ...prev, name: file.name }));
+                  }
+                }}
+                className="hidden"
+                accept="image/*"
+              />
+            </div>
             <label
               htmlFor="content"
               className="block text-xl font-bold mb-2 text-[#FACC15]"
@@ -320,63 +405,96 @@ function BlogBoard() {
           <Card
             ref={index === Blogs.length - 1 ? lastBlogRef : null}
             key={blog._id}
-            className="mb-2"
+            className="mb-6 border border-yellow-400/30 bg-black text-white rounded-xl shadow-lg transition-transform hover:scale-[1.02] hover:shadow-xl"
           >
-            <CardHeader>
-              <CardTitle className="text-3xl">{blog.title}</CardTitle>
+            <CardHeader className="p-4 border-b border-yellow-400/10">
+              <CardTitle className="text-4xl font-extrabold text-white hover:text-[#FACC15] transition-all duration-300 tracking-wide uppercase shadow-lg hover:shadow-xl">
+                {blog.title}
+              </CardTitle>
+
+              <div className="mt-2 flex flex-wrap items-center text-sm text-[#AAAAAA] gap-3">
+                <span className="flex items-center gap-1">
+                  ✍️{" "}
+                  <span className="text-[#FACC15] font-medium">
+                    {blog.author.email.split("@")[0]}
+                  </span>
+                </span>
+                <span className="flex items-center gap-1">
+                  🕰️{" "}
+                  {new Date(blog.createdAt).toLocaleDateString("en-US", {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                  })}
+                </span>
+              </div>
             </CardHeader>
-            <CardContent>
+
+            <CardContent className="p-4 text-[#CCCCCC] leading-relaxed">
+              {blog.image ? (
+                <img
+                  src={blog.image}
+                  alt="Blog visual"
+                  className="w-full h-auto max-h-72 object-cover rounded-lg mb-4 border border-yellow-400/20 shadow transition-opacity duration-300"
+                  loading="lazy"
+                  onClick={() => {
+                    setIsModalOpen(true);
+                    setModalImage(blog.image);
+                  }}
+                />
+              ) : (
+                ""
+              )}
               <div dangerouslySetInnerHTML={{ __html: blog.content }} />
             </CardContent>
-            <CardFooter>
-              <div className="flex w-full px-3 py-2 justify-between">
-                <div className="flex justify-between w-40 text-[#7D7D7D]">
-                  <p
-                    onClick={() => {
-                      setcommentFilter((prevId) =>
-                        prevId === blog._id ? null : blog._id
-                      );
-                      loadComments(blog._id);
-                    }}
-                    className="hover:text-blue-600 cursor-pointer flex items-center gap-2"
+            <CardFooter className="p-4 border-t border-yellow-400/10 flex justify-between items-center">
+              <div className="flex gap-6 text-[#7D7D7D]">
+                <button
+                  onClick={() => {
+                    setcommentFilter((prevId) =>
+                      prevId === blog._id ? null : blog._id
+                    );
+                    loadComments(blog._id);
+                  }}
+                  className="flex items-center gap-2 hover:text-[#FACC15] transition-colors"
+                >
+                  Comment
+                  <span
+                    className={`transition-transform ${
+                      commentFilter === blog._id ? "rotate-180" : ""
+                    }`}
                   >
-                    Comment
-                    <span
-                      className={`transition-transform ${
-                        commentFilter === blog._id ? "rotate-180" : ""
-                      }`}
-                    >
-                      ▼
-                    </span>
-                  </p>
-                  <p
-                    onClick={() => {
-                      handleLike(blog._id);
-                    }}
-                    className="hover:text-blue-600 cursor-pointer flex items-center"
-                  >
-                    {blog.likes.length} 👍
-                  </p>
-                </div>
-                {UserDetail.role === "admin" && (
-                  <Button
-                    onClick={() => handleBlogDelete(blog._id, blog.title)}
-                    variant="destructive"
-                  >
-                    Delete Blog
-                  </Button>
-                )}
+                    ▼
+                  </span>
+                </button>
+
+                <button
+                  onClick={() => handleLike(blog._id)}
+                  className="flex items-center gap-1 hover:text-[#FACC15] transition-colors"
+                >
+                  {blog.likes.length} 👍
+                </button>
               </div>
+
+              {UserDetail.role === "admin" && (
+                <Button
+                  onClick={() => handleBlogDelete(blog._id, blog.title)}
+                  variant="destructive"
+                  className="text-sm"
+                >
+                  Delete Blog
+                </Button>
+              )}
             </CardFooter>
             <div
               className={cn(
-                "w-full px-3 flex flex-col items-start overflow-hidden transition-[max-height] duration-500 ease-in-out",
+                "w-full px-4 py-2 overflow-hidden transition-[max-height] duration-500 ease-in-out border-t border-yellow-400/10",
                 commentFilter === blog._id ? "max-h-[60vh]" : "max-h-0"
               )}
             >
               <form
                 onSubmit={(e) => handleComment(e, blog._id)}
-                className="w-full mt-2"
+                className="w-full mt-2 space-y-2"
               >
                 <textarea
                   value={commentByBlog[blog._id] || ""}
@@ -386,53 +504,66 @@ function BlogBoard() {
                     e.target.style.height = `${e.target.scrollHeight}px`;
                     setCommentByBlog((prev) => ({ ...prev, [blog._id]: val }));
                   }}
-                  className="w-full resize-none px-4 py-3 text-white bg-black border border-yellow-400/30 placeholder-yellow-300 rounded-lg shadow-inner shadow-orange-500/10 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-yellow-500 transition duration-300"
-                  type="text"
-                  id="comment"
-                  placeholder="Write your comment here."
+                  className="w-full resize-none px-4 py-3 text-white bg-black border border-yellow-400/30 placeholder-yellow-300 rounded-lg shadow-inner shadow-yellow-500/10 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-yellow-500 transition duration-300"
+                  placeholder="Write your comment here..."
                 ></textarea>
                 <button
                   type="submit"
-                  className="bg-blue-700 text-sm mb-3 p-2 text-white rounded-md"
+                  className="bg-[#FACC15] text-black text-sm py-2 px-4 rounded-md hover:bg-yellow-400 transition"
                 >
                   Post comment
                 </button>
               </form>
-              {(commentsByBlog[blog._id]?.length || 0) === 0 ? (
-                <div className="text-lg w-full text-black text-center mt-5 text-yellow-400">
-                  No comments yet
-                </div>
-              ) : (
-                (commentsByBlog[blog._id] || []).map((ComBlog) => (
-                  <div
-                    ref={
-                      index === arr.length - 1
-                        ? (node) => lastCommentRef(node, blog._id)
-                        : null
-                    }
-                    key={ComBlog._id}
-                    className="w-full flex flex-col justify-between px-4 md:flex-row"
-                  >
-                    <div className="text-md text-black min-h-fit w-full mb-2 p-2">
-                      {ComBlog.content}
-                    </div>
-                    {UserDetail._id === ComBlog.user && (
-                      <Button
-                        onClick={() =>
-                          handleCommentDelete(ComBlog._id, blog._id)
-                        }
-                        variant="destructive"
-                      >
-                        Delete
-                      </Button>
-                    )}
+              <div className="mt-4 space-y-3">
+                {(commentsByBlog[blog._id]?.length || 0) === 0 ? (
+                  <div className="text-lg text-center text-yellow-400">
+                    No comments yet
                   </div>
-                ))
-              )}
+                ) : (
+                  (commentsByBlog[blog._id] || []).map(
+                    (ComBlog, commentIndex, arr) => (
+                      <div
+                        ref={
+                          commentIndex === arr.length - 1
+                            ? (node) => lastCommentRef(node, blog._id)
+                            : null
+                        }
+                        key={ComBlog._id}
+                        className="flex justify-between items-start p-3 bg-[#121212] rounded-md border border-yellow-400/20"
+                      >
+                        <div className="text-[#CCCCCC] break-words w-full">
+                          {ComBlog.content}
+                        </div>
+                        {UserDetail._id === ComBlog.user && (
+                          <Button
+                            onClick={() =>
+                              handleCommentDelete(ComBlog._id, blog._id)
+                            }
+                            variant="destructive"
+                            size="sm"
+                            className="ml-2"
+                          >
+                            Delete
+                          </Button>
+                        )}
+                      </div>
+                    )
+                  )
+                )}
+              </div>
             </div>
           </Card>
         ))
       )}
+      <AnimatePresence>
+        {isModalOpen && (
+          <ModelOverlay
+            isModalOpen={isModalOpen}
+            setIsModalOpen={setIsModalOpen}
+            image={modalImage}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

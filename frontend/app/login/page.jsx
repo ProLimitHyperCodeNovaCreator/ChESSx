@@ -1,4 +1,6 @@
 "use client";
+import dotenv from "dotenv";
+dotenv.config();
 import React, { useState } from "react";
 import { toast } from "react-hot-toast";
 

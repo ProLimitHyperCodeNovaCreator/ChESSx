@@ -17,9 +17,10 @@ const blogPanel = async (req, res) => {
       title: req.body.title,
       content: req.body.content,
       author: userId,
+      image: req.body.image,
     });
 
-    res.status(200).json({ message: "Blog created", blog: newBlog });
+    res.status(200).json({ message: "Blog created", blog: newBlog, user });
   } catch (error) {
     console.error(error);
     res
@@ -149,7 +150,7 @@ const createTeam = async (req, res) => {
     const newTeamMember = await teamModel.create({
       name: data.name,
       designation: data.designation,
-      imageUrl: data.imageUrl,
+      image: data.image,
       linkedInUrl: data.linkedInUrl || "",
       instagramUrl: data.instagramUrl || "",
       email: data.email,
@@ -189,13 +190,13 @@ const deleteTeam = async (req, res) => {
 const updateTeam = async (req, res) => {
   try {
     const teamId = req.params.id;
-    const { name, designation, imageUrl, linkedInUrl, instagramUrl, email } = req.body;
+    const { name, designation, image, linkedInUrl, instagramUrl, email } = req.body;
     const updatedTeam = await teamModel.findByIdAndUpdate(
       teamId,
       {
         name,
         designation,
-        imageUrl,
+        image,
         linkedInUrl,
         instagramUrl,
         email,

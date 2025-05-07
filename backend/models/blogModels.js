@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-const User = require("./userModels");
 
 const BlogSchema = mongoose.Schema(
   {
@@ -9,6 +8,9 @@ const BlogSchema = mongoose.Schema(
     },
     content: {
       required: true,
+      type: String,
+    },
+    image:{
       type: String,
     },
     author: {

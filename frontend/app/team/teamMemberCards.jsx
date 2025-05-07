@@ -13,12 +13,16 @@ import { UpdateTeam } from "./updateDialogueProvider";
 const TeamCard = (props) => {
       const teamGridRef = useRef(null);
       const teamMemberRefs = useRef([]);
+      let setTeamMembers = props.setTeam;
 
       const handleDelete = async (id) => {
+        const confirmDelete = window.confirm("Are you sure you want to delete this team member?");
+        if (!confirmDelete) return;
         try {
           const response = await deleteRequest(`/admin/deleteTeam/${id}`);
           if (response.status === 200) {
             toast.success("Team member deleted successfully!");
+            setTeamMembers(prev => prev.filter(member => member._id !== id));
             console.log("Team member deleted successfully:", response.data);
           } else {  
             console.error("Failed to delete team member:", response.statusText);
@@ -86,7 +90,7 @@ return (
               <div className="relative">
                 <div className="aspect-square overflow-hidden">
                   <img
-                    src={member.imageUrl}
+                    src={member.image}
                     alt={member.name}
                     width={400}
                     height={400}

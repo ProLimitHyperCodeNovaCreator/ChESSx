@@ -117,7 +117,7 @@ const TeamPage = () => {
       
 
       {/* Team Grid */}
-      <TeamCards team={teamMembers} edit={editing}/>
+      <TeamCards team={teamMembers} edit={editing} setTeam={setTeamMembers}/>
   
       {/* Join Us Section */}
       <div

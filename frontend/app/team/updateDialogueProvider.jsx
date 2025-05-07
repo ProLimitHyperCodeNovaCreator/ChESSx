@@ -17,7 +17,7 @@ import toast from "react-hot-toast";
 export function UpdateTeam({member}) {
     const [name, setName] = useState(member.name);
     const [designation, setDesignation] = useState(member.designation);
-    const [imageUrl, setImageUrl] = useState(member.imageUrl);
+    const [image, setImage] = useState(member.image);
     const [linkedInUrl, setLinkedInUrl] = useState(member.linkedInUrl || "");
     const [instagramUrl, setInstagramUrl] = useState(member.instagramUrl || "");
     const [email, setEmail] = useState(member.email);
@@ -28,7 +28,7 @@ export function UpdateTeam({member}) {
             const data = {
                 name,
                 designation,
-                imageUrl,
+                image,
                 linkedInUrl,
                 instagramUrl,
                 email
@@ -41,7 +41,7 @@ export function UpdateTeam({member}) {
                 setName("");
                 setDesignation("");
                 setEmail("");
-                setImageUrl("");
+                setImage(null);
                 setLinkedInUrl("");
                 setInstagramUrl("");
             } else {
@@ -52,6 +52,25 @@ export function UpdateTeam({member}) {
             toast.error("Error updating team member. Please try again.");
         }
     }
+
+    function convertToBase64(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if(file.size > 5 * 1024 * 1024) { // 10MB limit
+                    toast.error("File size exceeds the limit of 5MB.");
+                    return;
+                }
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onloadend = () => {
+                    setImage(reader.result);
+                };
+                reader.error = (error) => {
+                    console.error("Error converting file to base64:", error);
+                    toast.error("Error converting file to base64.");
+                }
+            }
+        }
 
   return (
     <Dialog>
@@ -87,10 +106,10 @@ export function UpdateTeam({member}) {
                     <Input id="email" type="email" value={email} className="col-span-3" onChange={(e)=>setEmail(e.target.value)} />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="imageUrl" className="text-right">
-                    Image URL
+                    <Label htmlFor="image" className="text-right">
+                    Image File(.png, .jpeg., .jpg. Max size: 5MB)
                     </Label>
-                    <Input id="imageUrl" value={imageUrl} className="col-span-3" onChange={(e)=>setImageUrl(e.target.value)} />
+                    <Input id="image" type="file" className="col-span-3" onChange={(e)=>convertToBase64(e)} />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="linkedInUrl" className="text-right">

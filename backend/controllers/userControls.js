@@ -32,6 +32,7 @@ const showBlogs = async (req, res) => {
 
   try {
     const blogs = await blogModel.find()
+      .populate("author", "email")
       .sort({ createdAt: -1 }) 
       .skip((page - 1) * limit)
       .limit(limit);

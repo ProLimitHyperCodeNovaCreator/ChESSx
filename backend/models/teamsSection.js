@@ -1,4 +1,3 @@
-const { required } = require("joi");
 const mongoose = require("mongoose");
 
 const teamSchema = mongoose.Schema({
@@ -10,7 +9,7 @@ const teamSchema = mongoose.Schema({
         type: String,
         required: true,
     },
-    imageUrl:{
+    image:{
         type: String,
         required: true,
     },
