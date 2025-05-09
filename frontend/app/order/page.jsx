@@ -19,10 +19,15 @@ export default function OrderForm() {
     quantity: 1,
   });
   const [userData, setUserData] = useState(null);
+  const [loading, setLoading] = useState({
+    download: false,
+    view: false,
+    pdf: false,
+  });
   const router = useRouter();
   const [live, setLive] = useState(false);
 
-  useEffect(()=>{
+  useEffect(() => {
     const init = async () => {
       try {
         const [useRes, liveStatus] = await Promise.all([
@@ -38,14 +43,16 @@ export default function OrderForm() {
         } else {
           console.error("Error fetching user data:", error);
         }
-      } 
+      }
     };
     init();
-  },[]);
+  }, []);
 
   const handleLiveToggle = async (status) => {
     try {
-      const response = await post("/admin/toggleLiveState", { liveStatus: status });
+      const response = await post("/admin/toggleLiveState", {
+        liveStatus: status,
+      });
       if (response.status === 200) {
         toast.success("Live status updated successfully!");
         console.log("Live status updated successfully:", response.data);
@@ -87,37 +94,35 @@ export default function OrderForm() {
   };
 
   const handleDownloadFile = async () => {
+    setLoading((prev) => ({ ...prev, download: true }));
     try {
       const response = await axios.get(
         `${process.env.NEXT_PUBLIC_SERVER}/admin/saveExcel`,
-        {
-          responseType: "blob", // Important: set responseType to 'blob'
-        }
+        { responseType: "blob" }
       );
 
-      // Create a blob from the response data
       const file = new Blob([response.data], {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
 
-      // Create a download link
       const fileURL = URL.createObjectURL(file);
       const a = document.createElement("a");
       a.href = fileURL;
-      a.download = "order_invoice.xlsx"; // Changed extension to match Excel format
+      a.download = "order_invoice.xlsx";
       a.click();
-
-      // Clean up by revoking the object URL
       URL.revokeObjectURL(fileURL);
 
       toast.success("Invoice has been downloaded successfully.");
     } catch (error) {
       toast.error("Something went wrong. Please try again later.");
       console.error("Download error:", error);
+    } finally {
+      setLoading((prev) => ({ ...prev, download: false }));
     }
   };
 
   const handleViewFile = async () => {
+    setLoading((prev) => ({ ...prev, view: true }));
     try {
       window.open(
         `${process.env.NEXT_PUBLIC_SERVER}/admin/viewExcel`,
@@ -127,29 +132,33 @@ export default function OrderForm() {
     } catch (error) {
       toast.error("Failed to open the file.");
       console.error("View file error:", error);
+    } finally {
+      setLoading((prev) => ({ ...prev, view: false }));
     }
   };
 
   const handleDownloadPDF = async () => {
+    setLoading((prev) => ({ ...prev, pdf: true }));
     try {
       const response = await axios.get(
         `${process.env.NEXT_PUBLIC_SERVER}/admin/getpdf`,
-        {
-          responseType: "blob",
-        }
+        { responseType: "blob" }
       );
+
       const file = new Blob([response.data], { type: "application/pdf" });
       const fileURL = URL.createObjectURL(file);
       const a = document.createElement("a");
       a.href = fileURL;
-      a.download = "order_invoice.pdf"; // Changed extension to match PDF format
+      a.download = "order_invoice.pdf";
       a.click();
       URL.revokeObjectURL(fileURL);
+
       toast.success("Invoice has been downloaded successfully.");
-      // Clean up by revoking the object URL
     } catch (error) {
       toast.error("Something went wrong. Please try again later.");
       console.error("Download PDF error:", error);
+    } finally {
+      setLoading((prev) => ({ ...prev, pdf: false }));
     }
   };
   return (
@@ -158,12 +167,19 @@ export default function OrderForm() {
       <div className="absolute inset-0 md:bg-[radial-gradient(circle_at_bottom_right,_rgba(255,180,0,0.2),_transparent_50%)]"></div>
 
       <div className="flex justify-center absolute md:top-16 md:right-8 top-6 right-4">
-          {(userData && userData.role === "admin") && (
-            <div className="flex flex-col items-center justify-center space-y-2">
-              <Switch checked={live} onCheckedChange={() => {handleLiveToggle(!live); setLive(!live);}} id="edit-mode" />
-              <Label htmlFor="edit-mode">{live ? "Close Form" : "Go Live"}</Label>
-            </div>
-          )}
+        {userData && userData.role === "admin" && (
+          <div className="flex flex-col items-center justify-center space-y-2">
+            <Switch
+              checked={live}
+              onCheckedChange={() => {
+                handleLiveToggle(!live);
+                setLive(!live);
+              }}
+              id="edit-mode"
+            />
+            <Label htmlFor="edit-mode">{live ? "Close Form" : "Go Live"}</Label>
+          </div>
+        )}
       </div>
 
       {/* Header Section */}
@@ -177,11 +193,11 @@ export default function OrderForm() {
         </p>
       </div>
 
-      
-        <div className="mb-3 text-sm text-yellow-400 text-center italic h-10">
-          {live ? " " : "⚠️ Form is currently closed. Toggle 'Go Live' to enable it."}
-        </div>
-      
+      <div className="mb-3 text-sm text-yellow-400 text-center italic h-10">
+        {live
+          ? " "
+          : "⚠️ Form is currently closed. Toggle 'Go Live' to enable it."}
+      </div>
 
       <div className="w-full max-w-md bg-gray-900 border border-yellow-400 p-6 rounded-xl relative z-[1000] shadow-lg ">
         <h2 className="text-2xl font-bold text-white text-center mb-4">
@@ -240,7 +256,9 @@ export default function OrderForm() {
           />
           <button
             type="submit"
-            className={`bg-yellow-500 text-black font-semibold p-3 rounded-lg transition ${!live ? "opacity-50 cursor-not-allowed" : "hover:bg-yellow-600"}`}
+            className={`bg-yellow-500 text-black font-semibold p-3 rounded-lg transition ${
+              !live ? "opacity-50 cursor-not-allowed" : "hover:bg-yellow-600"
+            }`}
             disabled={!live}
           >
             Submit Order
@@ -249,24 +267,37 @@ export default function OrderForm() {
 
         {userData?.role ==="admin" && (
           <>
-            <div
-          onClick={handleDownloadFile}
-          className="px-3 rounded-lg py-2 bg-yellow-400 text-center hover:bg-yellow-500 cursor-pointer text-black font-mono mt-10 "
-        >
-          Download Excel
-        </div>
-        <div
-          onClick={handleViewFile}
-          className="px-3 py-2 rounded-lg bg-yellow-400 text-center hover:bg-yellow-500 cursor-pointer text-black font-mono mt-2 "
-        >
-          View Order
-        </div>
-        <div
-          onClick={handleDownloadPDF}
-          className="px-3 py-2 rounded-lg bg-yellow-400 text-center hover:bg-yellow-500 cursor-pointer text-black font-mono mt-2 "
-        >
-          DownLoad as PDF
-        </div>
+            <div className="flex flex-col items-center gap-2 mt-10 w-full px-4">
+              <div
+                onClick={handleDownloadFile}
+                className={`w-full px-3 py-2 rounded-lg bg-yellow-400 text-center hover:bg-yellow-500 cursor-pointer text-black font-mono ${
+                  loading.download ? "opacity-50 cursor-not-allowed" : ""
+                }`}
+                disabled={loading.download}
+              >
+                {loading.download ? "Loading..." : "Download Excel"}
+              </div>
+
+              <div
+                onClick={handleViewFile}
+                className={`w-full px-3 py-2 rounded-lg bg-yellow-400 text-center hover:bg-yellow-500 cursor-pointer text-black font-mono ${
+                  loading.view ? "opacity-50 cursor-not-allowed" : ""
+                }`}
+                disabled={loading.view}
+              >
+                {loading.view ? "Opening..." : "View Order"}
+              </div>
+
+              <div
+                onClick={handleDownloadPDF}
+                className={`w-full px-3 py-2 rounded-lg bg-yellow-400 text-center hover:bg-yellow-500 cursor-pointer text-black font-mono ${
+                  loading.pdf ? "opacity-50 cursor-not-allowed" : ""
+                }`}
+                disabled={loading.pdf}
+              >
+                {loading.pdf ? "Loading..." : "Download as PDF"}
+              </div>
+            </div>
           </>
         )}
       </div>

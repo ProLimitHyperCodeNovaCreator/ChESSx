@@ -13,8 +13,8 @@ const {
   updateTeam,
   toggleLiveState,
 } = require("../controllers/adminControls");
-const { SaveAsExcel, ViewExcel } = require("../userPower/Order");
-const { DownloadPDF } = require("../userPower/DownloadPdf");
+const { SaveAsExcel, ViewExcel , SaveAsExcelEvent , ViewExcelEvent } = require("../userPower/Order");
+const { DownloadPDF  , DownloadPDFEvent} = require("../userPower/DownloadPdf");
 const router = express.Router();
 
 router.post("/writeBlog", verify, roleVerify("admin"), blogPanel);
@@ -28,6 +28,13 @@ router.get("/showUsers", verify, roleVerify("admin"), showUsers);
 router.get("/saveExcel",verify, roleVerify("admin"), SaveAsExcel);
 router.get("/viewExcel",verify, roleVerify("admin"), ViewExcel);
 router.get("/getpdf",verify, roleVerify("admin"), DownloadPDF);
+
+// Not Working due to access denied
+
+router.get("/event/saveExcel",verify, roleVerify("admin"), SaveAsExcelEvent);
+router.get("/event/viewExcel",verify, roleVerify("admin"), ViewExcelEvent);
+router.get("/event/getpdf",verify, roleVerify("admin"), DownloadPDFEvent);
+
 
 
 router.delete("/deleteBlog/:id", verify, roleVerify("admin"), deleteBlog);
