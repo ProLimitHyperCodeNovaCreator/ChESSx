@@ -6,7 +6,8 @@ const { userConcern } = require("../models/userConcern");
 const dbconnect = async () => {
   try {
     const connect = await mongoose.connect(process.env.CONNECTION_STRING,{
-      ssl: true,
+      // i use my personal database so i commented ssl
+      // ssl: true,
     });
     console.log(
       `Database connected : ${connect.connection.host}, ${connect.connection.name}`

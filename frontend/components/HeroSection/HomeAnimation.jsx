@@ -1,111 +1,147 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import HeroTitle from "./HeroTitle";
 
 export default function Home() {
   const canvasRef = useRef(null);
+  const particles = useRef([]);
+  const animationFrame = useRef(null);
+  const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    function resizeCanvas() {
+    // Initialize canvas with correct DPR on mount
+    const resizeCanvas = () => {
       const dpr = window.devicePixelRatio || 1;
       canvas.width = window.innerWidth * dpr;
       canvas.height = window.innerHeight * dpr;
       canvas.style.width = `${window.innerWidth}px`;
       canvas.style.height = `${window.innerHeight}px`;
       ctx.scale(dpr, dpr);
-    }
 
-    resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
-
-    const particles = [];
-    const isMobile = window.innerWidth < 768;
-    const particleCount = isMobile ? 50 : Math.min(window.innerWidth / 15, 120);
-    const colors = [
-      "rgba(255, 255, 255, 0.8)",
-      "rgba(255, 165, 0, 0.6)",
-      "rgba(255, 215, 0, 0.6)",
-    ];
-    const connectionDistance = isMobile ? 100 : 150;
+      // Re-init particles when resizing
+      if (isInitialized) {
+        initParticles();
+      }
+    };
 
     function Particle() {
       this.x = Math.random() * window.innerWidth;
       this.y = Math.random() * window.innerHeight;
-      this.size = Math.random() * 4 + 1;
-      this.speedX = Math.random() * 1 - 0.5;
-      this.speedY = Math.random() * 1 - 0.5;
-      this.color = colors[Math.floor(Math.random() * colors.length)];
-      this.update = function () {
-        this.x += this.speedX;
-        this.y += this.speedY;
-        if (this.x < -50) this.x = window.innerWidth + 50;
-        if (this.x > window.innerWidth + 50) this.x = -50;
-        if (this.y < -50) this.y = window.innerHeight + 50;
-        if (this.y > window.innerHeight + 50) this.y = -50;
-      };
-      this.draw = function () {
-        ctx.fillStyle = this.color;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fill();
-      };
+      this.size = Math.random() * 3 + 1;
+      this.speedX = Math.random() * 0.6 - 0.3;
+      this.speedY = Math.random() * 0.6 - 0.3;
+      this.color = [
+        "rgba(255, 255, 255, 0.8)",
+        "rgba(255, 165, 0, 0.6)",
+        "rgba(255, 215, 0, 0.6)",
+      ][Math.floor(Math.random() * 3)];
+    }
+
+    Particle.prototype.update = function () {
+      this.x += this.speedX;
+      this.y += this.speedY;
+
+      // Bounce off edges
+      if (this.x < 0 || this.x > window.innerWidth) this.speedX *= -1;
+      if (this.y < 0 || this.y > window.innerHeight) this.speedY *= -1;
+    };
+
+    Particle.prototype.draw = function () {
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    function initParticles() {
+      const isMobile = window.innerWidth < 768;
+      const particleCount = isMobile
+        ? 50
+        : Math.min(Math.floor(window.innerWidth / 15), 100);
+      particles.current = Array.from(
+        { length: particleCount },
+        () => new Particle()
+      );
     }
 
     function drawConnections() {
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
+      const distanceThreshold = window.innerWidth < 768 ? 100 : 150;
+      particles.current.forEach((p1, i) => {
+        particles.current.slice(i + 1).forEach((p2) => {
+          const dx = p1.x - p2.x;
+          const dy = p1.y - p2.y;
           const distance = Math.sqrt(dx * dx + dy * dy);
-          if (distance < connectionDistance) {
+          if (distance < distanceThreshold) {
             ctx.strokeStyle = `rgba(255, 255, 255, ${
-              0.2 * (1 - distance / connectionDistance)
+              0.3 * (1 - distance / distanceThreshold)
             })`;
-            ctx.lineWidth = isMobile ? 0.75 : 1.5;
+            ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
             ctx.stroke();
           }
-        }
-      }
-    }
-
-    function init() {
-      particles.length = 0;
-      for (let i = 0; i < particleCount; i++) {
-        particles.push(new Particle());
-      }
-    }
-
-    let animationFrame;
-    function animate() {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      particles.forEach((p) => {
-        p.update();
-        p.draw();
+        });
       });
-      drawConnections();
-      animationFrame = requestAnimationFrame(animate);
     }
 
-    init();
-    animate();
+    function animate() {
+      // Clear the entire scaled canvas
+      ctx.clearRect(
+        0,
+        0,
+        canvas.width / (window.devicePixelRatio || 1),
+        canvas.height / (window.devicePixelRatio || 1)
+      );
 
+      particles.current.forEach((particle) => {
+        particle.update();
+        particle.draw();
+      });
+
+      drawConnections();
+      animationFrame.current = requestAnimationFrame(animate);
+    }
+
+    // Setup and start animation
+    const setupAnimation = () => {
+      // Cancel any existing animation before setting up a new one
+      if (animationFrame.current) {
+        cancelAnimationFrame(animationFrame.current);
+      }
+
+      resizeCanvas();
+      initParticles();
+      animate();
+      setIsInitialized(true);
+    };
+
+    // Add resize listener and setup animation
+    window.addEventListener("resize", resizeCanvas);
+    setupAnimation();
+
+    // Cleanup function
     return () => {
       window.removeEventListener("resize", resizeCanvas);
-      cancelAnimationFrame(animationFrame);
+      if (animationFrame.current) {
+        cancelAnimationFrame(animationFrame.current);
+      }
     };
-  }, []);
+  }, [isInitialized]);
 
   return (
     <section className="relative h-screen w-full flex flex-col items-center justify-center bg-gradient-to-br from-gray-900 via-black to-gray-800 overflow-hidden">
-      <canvas ref={canvasRef} className="absolute inset-0" />
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0"
+        style={{ touchAction: "none" }} // Prevents touch actions from interfering with canvas
+      />
       <HeroTitle />
     </section>
   );

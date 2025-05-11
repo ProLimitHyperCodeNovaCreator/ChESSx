@@ -55,12 +55,29 @@ export const UserContextProvider = ({ children }) => {
     }
   }
 
-  
-
-
+  async function EventRegister(name, roll, events) {
+    setBtnLoading(true);
+    try {
+      const { data } = await axios.post(
+        `${process.env.NEXT_PUBLIC_SERVER}/user/event`,
+        {
+          name,
+          roll,
+          events,
+        }
+      );
+      toast.success(data.message);
+      setBtnLoading(false);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Something went wrong");
+      setBtnLoading(false);
+    }
+  }
 
   return (
-    <UserContext.Provider value={{ BtnLoading, userMessage, userOrder }}>
+    <UserContext.Provider
+      value={{ BtnLoading, userMessage, userOrder, EventRegister }}
+    >
       {children}
       <Toaster />
     </UserContext.Provider>

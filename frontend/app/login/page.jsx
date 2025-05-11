@@ -21,6 +21,15 @@ function Login() {
     window.location.href = `${process.env.NEXT_PUBLIC_SERVER}/api/auth/google`;
   };
 
+  const handleMicrosoftLogin = () => {
+    if (loading) return;
+    setLoading(true);
+    toast("Redirecting to Microsoft...");
+    window.location.href = `${process.env.NEXT_PUBLIC_SERVER}/auth/login`;
+  };
+
+
+  // Dog e don please make better UI
   return (
     <div className="min-h-screen w-[100vw] flex justify-center items-center bg-[#000000]">
       <div
@@ -163,6 +172,26 @@ function Login() {
             />
           </svg>
           <p>{loading ? "Redirecting..." : "Sign in with Google"}</p>
+        </button>
+        <button
+          onClick={handleMicrosoftLogin}
+          className="bg-[#F7F7F7] text-[#000000] p-2 rounded-lg flex justify-center items-center gap-2 hover:bg-[#F8F5E9]"
+          disabled={loading}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="21"
+            height="23"
+            viewBox="0 0 48 48"
+            fill="none"
+          >
+            <rect width="22" height="22" x="2" y="2" fill="#F25022" />
+            <rect width="22" height="22" x="24" y="2" fill="#7FBA00" />
+            <rect width="22" height="22" x="2" y="24" fill="#00A4EF" />
+            <rect width="22" height="22" x="24" y="24" fill="#FFB900" />
+          </svg>
+
+          <p>{loading ? "Redirecting..." : "Sign in with Microsoft"}</p>
         </button>
       </div>
     </div>

@@ -3,97 +3,126 @@ const fs = require("fs");
 const path = require("path");
 
 const FILE_PATH = path.join(__dirname, "../orders.xlsx");
+const EVENT_FILE_PATH = path.join(__dirname, "../eventRegistrations.xlsx");
 
-const SaveAsExcel = async (req, res) => {
-    try {
-        // Just send the existing file
-        res.download(FILE_PATH, "orders.xlsx", (err) => {
-            if (err) {
-                console.error("File download error:", err);
-                res.status(500).send("Error downloading file");
-            }
-        });
-    } catch (error) {
-        console.error("Error generating Excel file:", error);
-        res.status(500).send("Error generating Excel file");
-    }
-};
+// Generic Excel to JSON Converter
+const excelToJson = async (filePath) => {
+  try {
+    await fs.promises.access(filePath, fs.constants.R_OK);
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.readFile(filePath);
+    const worksheet = workbook.worksheets[0];
 
-const ViewExcel = async (req, res) => {
-    try {
-        if (!fs.existsSync(FILE_PATH)) {
-            return res.status(404).send("Excel file not found. Please generate it first by using the SaveAsExcel function.");
-        }
+    const headers = worksheet.getRow(1).values.slice(1); // Skip first empty cell
+    const jsonData = [];
 
-        const workbook = new ExcelJS.Workbook();
-        await workbook.xlsx.readFile(FILE_PATH);
-        const worksheet = workbook.worksheets[0];
+    worksheet.eachRow({ includeEmpty: false }, (row, rowNumber) => {
+      if (rowNumber === 1) return; // Skip header row
+      const rowData = {};
+      const rowValues = row.values.slice(1); // Skip first empty cell
+      headers.forEach((header, index) => {
+        rowData[header] = rowValues[index] ?? "";
+      });
+      jsonData.push(rowData);
+    });
 
-        // Convert rows to JSON
-        const jsonData = [];
-        const headers = [];
-
-        worksheet.eachRow((row, rowNumber) => {
-            const rowValues = row.values.slice(1); // skip first element (empty)
-            if (rowNumber === 1) {
-                headers.push(...rowValues);
-            } else {
-                const rowData = {};
-                headers.forEach((header, index) => {
-                    rowData[header] = rowValues[index];
-                });
-                jsonData.push(rowData);
-            }
-        });
-
-        if (!jsonData.length) {
-            return res.status(404).send("No data found in Excel file");
-        }
-
-        // Convert to HTML table
-        let tableHTML = `
-            <html>
-            <head>
-                <title>Order Data</title>
-                <style>
-                    body { font-family: Arial, sans-serif; padding: 20px; background-color: #f8f9fa; }
-                    table { width: 100%; border-collapse: collapse; background: #fff; }
-                    th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
-                    th { background: #ffcc00; }
-                </style>
-            </head>
-            <body>
-                <h2>Order List</h2>
-                <table>
-
-                    <thead><tr>${Object.keys(jsonData[0])
-                      .map((key) => `<th>${key}</th>`)
-                      .join("")}</tr></thead>
-                    <tbody>
-                        ${jsonData
-                          .map(
-                            (row) =>
-                              `<tr>${Object.values(row)
-                                .map((val) => `<td>${val}</td>`)
-                                .join("")}</tr>`
-                          )
-                          .join("")}
-
-                    <thead><tr>${headers.map(key => `<th>${key}</th>`).join("")}</tr></thead>
-                    <tbody>
-                        ${jsonData.map(row => `<tr>${headers.map(h => `<td>${row[h] ?? ""}</td>`).join("")}</tr>`).join("")}
-
-                    </tbody>
-                </table>
-            </body>
-            </html>
-        `;
-
-    res.send(tableHTML);
+    if (!jsonData.length) throw new Error("No data found in Excel file");
+    return { headers, jsonData };
   } catch (error) {
-    console.error("Error viewing Excel file:", error);
-    res.status(500).send("Error viewing Excel file");
+    throw new Error("Error reading Excel file: " + error.message);
   }
 };
 
-module.exports = { SaveAsExcel, ViewExcel };
+// Generic File Downloader
+const downloadFile = (res, filePath, fileName) => {
+  res.download(filePath, fileName, (err) => {
+    if (err) {
+      console.error("File download error:", err);
+      res.status(500).send("Error downloading file");
+    }
+  });
+};
+
+// Generic HTML Table Generator
+const generateHTMLTable = (title, headers, data) => `
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>${title}</title>
+      <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f8f9fa; }
+        table { width: 100%; border-collapse: collapse; background: #fff; margin: 20px 0; }
+        th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
+        th { background: #ffcc00; }
+        td { white-space: pre-wrap; }
+        h2 { margin-bottom: 10px; }
+      </style>
+    </head>
+    <body>
+      <h2>${title}</h2>
+      <table>
+        <thead>
+          <tr>${headers.map((header) => `<th>${header}</th>`).join("")}</tr>
+        </thead>
+        <tbody>
+          ${data
+            .map(
+              (row) =>
+                `<tr>${headers
+                  .map(
+                    (header) =>
+                      `<td>${
+                        Array.isArray(row[header])
+                          ? row[header].join(", ")
+                          : row[header] ?? ""
+                      }</td>`
+                  )
+                  .join("")}</tr>`
+            )
+            .join("")}
+        </tbody>
+      </table>
+    </body>
+  </html>
+`;
+
+// Download Excel File Handler
+const handleDownload = async (req, res, filePath, fileName) => {
+  try {
+    await fs.promises.access(filePath, fs.constants.R_OK);
+    downloadFile(res, filePath, fileName);
+  } catch (error) {
+    console.error("File not found:", error);
+    res.status(404).send("Excel file not found. Please generate it first.");
+  }
+};
+
+// View Excel as HTML Handler
+const handleViewExcel = async (req, res, filePath, title) => {
+  try {
+    const { headers, jsonData } = await excelToJson(filePath);
+    const tableHTML = generateHTMLTable(title, headers, jsonData);
+    res.send(tableHTML);
+  } catch (error) {
+    console.error("Error viewing Excel file:", error);
+    res.status(500).send(error.message);
+  }
+};
+
+// Save Order Excel
+const SaveAsExcel = (req, res) =>
+  handleDownload(req, res, FILE_PATH, "orders.xlsx");
+
+// View Order Excel
+const ViewExcel = (req, res) =>
+  handleViewExcel(req, res, FILE_PATH, "Order List");
+
+// Save Event Excel
+const SaveAsExcelEvent = (req, res) =>
+  handleDownload(req, res, EVENT_FILE_PATH, "events.xlsx");
+
+// View Event Excel
+const ViewExcelEvent = (req, res) =>
+  handleViewExcel(req, res, EVENT_FILE_PATH, "Registered Events List");
+
+module.exports = { SaveAsExcel, ViewExcel, SaveAsExcelEvent, ViewExcelEvent };
