@@ -65,7 +65,7 @@ export function CreateTeam() {
             reader.onloadend = () => {
                 setImage(reader.result);
             };
-            reader.error = (error) => {
+            reader.onerror = (error) => {
                 console.error("Error converting file to base64:", error);
                 toast.error("Error converting file to base64.");
             }

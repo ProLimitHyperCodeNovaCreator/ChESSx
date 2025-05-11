@@ -58,25 +58,32 @@ const writeComment = async (req, res) => {
     const { comment } = req.body;
     const userId = req.user._id;
     console.log(blogId, " ", comment, " ", userId);
+
     const postComment = await commentModel.create({
       blog: blogId,
       content: comment,
       user: userId,
     });
-    console.log(postComment);
+
+    const populatedComment = await postComment.populate('user', 'name email');
     const updatedBlog = await blogModel.findOneAndUpdate(
       { _id: blogId },
       { $push: { comments: postComment._id } },
       { new: true }
     );
+
     console.log(updatedBlog);
-    res
-      .status(200)
-      .json({ message: "Comment posted successfully", comment: postComment });
+    res.status(200).json({
+      message: "Comment posted successfully",
+      comment: populatedComment, 
+    });
+
   } catch (error) {
+    console.error(error);
     res.status(500).json({ message: "Internal server error" });
   }
 };
+
 
 const showComments = async (req, res) => {
   const id = req.query.id;

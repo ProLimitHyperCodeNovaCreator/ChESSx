@@ -14,28 +14,27 @@ function ShowUsers() {
   const LIMIT = 10; 
   const lastFetchedPage = useRef(0);
 
-  const fetchUsers = async (pageNumber) => {
-    setLoading(true);
-    try {
-      const response = await get(`/admin/showUsers?page=${pageNumber}&limit=${LIMIT}`);
-      if (response.status === 200) {
-        const newUsers = response.data.users;
-        setUsers((prev) => {
-          const newUserIds = new Set(prev.map(user => user._id));
-          const filteredUsers = newUsers.filter(user => !newUserIds.has(user._id));
-          return [...prev, ...filteredUsers];
-        });
-        setHasMore(pageNumber < response.data.totalPages);
-        console.log(`Page ${pageNumber} loaded`);
-      } else {
-        console.error("Failed to fetch users:", response.statusText);
-      }
-    } catch (error) {
-      console.error("Error fetching users:", error);
-    } finally {
-      setLoading(false);
+  const fetchUsers = async (pageNumber, forceRefresh = false) => {
+  setLoading(true);
+  try {
+    const response = await get(`/admin/showUsers?page=${pageNumber}&limit=${LIMIT}`);
+    if (response.status === 200) {
+      setUsers(prev => {
+        if (forceRefresh) {
+          return response.data.users;
+        }
+        const newUserIds = new Set(prev.map(user => user._id));
+        const filteredUsers = response.data.users.filter(user => !newUserIds.has(user._id));
+        return [...prev, ...filteredUsers];
+      });
+      setHasMore(pageNumber < response.data.totalPages);
     }
-  };
+  } catch (error) {
+    console.error("Error fetching users:", error);
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     if (page <= lastFetchedPage.current) return; 
@@ -62,9 +61,8 @@ function ShowUsers() {
       <h1 className="text-center font-bold text-6xl text-yellow-400 m-4">
         Users
       </h1>
-      <DataTable columns={columns} data={users} />
+      <DataTable columns={columns({ fetchUsers, currentPage: page })} data={users} />
       <div ref={lastUserRef} className="h-10"></div>
-
       {loading && (
         <p className="text-center text-gray-500 mt-4">Loading more users...</p>
       )}

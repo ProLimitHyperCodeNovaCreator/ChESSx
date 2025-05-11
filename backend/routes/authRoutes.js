@@ -21,6 +21,9 @@ router.get(
   }),
   (req, res) => {
     const user = req.user;
+    if (user.isBanned) {
+      return res.redirect("http://localhost:3000/login?error=banned");
+    }
     const token = jwt.sign({ _id: user._id, role: user.role }, key, {
       expiresIn: "1h",
     });

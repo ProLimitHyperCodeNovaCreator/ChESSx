@@ -62,23 +62,37 @@ const showAll = async (req, res) => {
   }
 };
 
-const deleteUser = async (req, res) => {
+const banUser = async (req, res) => {
   try {
     const userId = req.params.id;
-    const deletedUser = await userModel.findByIdAndDelete(userId);
-    if (!deletedUser) {
-      return res.status(404).json({
-        message:
-          "User not deleted either user is not found or there is any other problem",
-      });
+    console.log(userId);
+    const bannedUser = await userModel.findByIdAndUpdate(userId, { isBanned: true });
+
+    if (!bannedUser) {
+      return res.status(404).json({ message: "User not found" });
     }
 
-    res.status(200).json({ message: "User deleted successfully" });
+    res.status(200).json({ message: "User banned successfully", user: bannedUser });
   } catch (error) {
     console.log(error);
-    res
-      .status(500)
-      .json({ message: "internal server error", error: error.message });
+    res.status(500).json({ message: "Internal server error", error: error.message });
+  }
+};
+
+const unBanUser = async (req, res) => {
+  try {
+    const userId = req.params.id;
+    console.log(userId);
+    const unBannedUser = await userModel.findByIdAndUpdate(userId, { isBanned: false });
+
+    if (!unBannedUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.status(200).json({ message: "User unbanned successfully" ,user: unBannedUser});
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -92,7 +106,7 @@ const showUsers = async (req, res) => {
       .find({
         _id: { $ne: req.user._id },
       })
-      .select("email role")
+      .select("email role isBanned")
       .skip(skip)
       .limit(limit);
 
@@ -241,7 +255,8 @@ const toggleLiveState = async (req, res) => {
 module.exports = {
   blogPanel,
   showAll,
-  deleteUser,
+  banUser,
+  unBanUser,
   deleteBlog,
   showUsers,
   updateUserRole,

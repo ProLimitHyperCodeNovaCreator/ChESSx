@@ -86,7 +86,12 @@ function BlogBoard() {
   const handleForm = async (e) => {
     try {
       e.preventDefault();
-      const request = await post("/admin/writeBlog", { title, content, image: image.base64 });
+      const payload = { title, content };
+    if (image && image.base64) {
+      payload.image = image.base64;
+    }
+
+    const request = await post("/admin/writeBlog", payload);
       const response = request.data;
       console.log(response);
       if (request.status == 200) {
@@ -173,35 +178,38 @@ function BlogBoard() {
         toast.error("Please write something before submitting");
         return;
       }
-
+  
       try {
         const request = await post(`/user/writeComment/${blogId}`, {
           comment: typedComment,
         });
+  
         if (request.status === 200) {
           toast.success("Comment successfully posted");
+          const newComment = request.data.comment; 
           setCommentByBlog((prev) => ({ ...prev, [blogId]: "" }));
-          loadComments(blogId);
+          setCommentsByBlog((prev) => ({
+            ...prev,
+            [blogId]: [newComment, ...(prev[blogId] || [])], 
+          }));
         }
       } catch (error) {
         console.error(error);
         toast.error("Failed to post comment");
       }
     },
-    [commentByBlog, loadComments]
+    [commentByBlog]
   );
-
+  
   const handleCommentDelete = useCallback(async (commentId, blogId) => {
     try {
-      const request = await deleteRequest(
-        `/user/deleteComment/${commentId}/${blogId}`
-      );
+      const request = await deleteRequest(`/user/deleteComment/${commentId}/${blogId}`);
       if (request.status === 200) {
         toast.success("Comment deleted successfully");
-        const { data } = await get(`/user/showComments/${blogId}`);
+  
         setCommentsByBlog((prev) => ({
           ...prev,
-          [blogId]: data.comments,
+          [blogId]: prev[blogId]?.filter((c) => c._id !== commentId),
         }));
       }
     } catch (error) {
@@ -209,7 +217,7 @@ function BlogBoard() {
       toast.error("Failed to delete comment");
     }
   }, []);
-
+  
   const handleLike = useCallback(
     async (blogId) => {
       try {
@@ -236,7 +244,6 @@ function BlogBoard() {
     [UserDetail, Blogs]
   );
 
-  // Enhanced convertToBase64 with better validation
 async function convertToBase64(e) {
   const file = e.target.files[0];
   if (!file) return;
@@ -284,7 +291,7 @@ async function convertToBase64(e) {
   );
 
   const lastCommentRef = useCallback(
-    (node) => {
+    (node, blogId) => {
       if (commentRef.current) commentRef.current.disconnect();
 
       commentRef.current = new IntersectionObserver((entries) => {
@@ -346,10 +353,10 @@ async function convertToBase64(e) {
                 </label>
 
                 <span className="text-white truncate max-w-xs">
-                  {image ? "Selected: " + image.name : "No file chosen"}
+                  {image && image.name ? "Selected: " + image.name : "No file chosen"}
                 </span>
 
-                {image && (
+                {image && image.name && (
                   <button
                     type="button"
                     onClick={() => setImage(null)}
@@ -367,7 +374,6 @@ async function convertToBase64(e) {
                   const file = e.target.files[0];
                   if (file) {
                     convertToBase64(e);
-                    setImage((prev) => ({ ...prev, name: file.name }));
                   }
                 }}
                 className="hidden"
@@ -522,30 +528,49 @@ async function convertToBase64(e) {
                 ) : (
                   (commentsByBlog[blog._id] || []).map(
                     (ComBlog, commentIndex, arr) => (
-                      <div
-                        ref={
-                          commentIndex === arr.length - 1
-                            ? (node) => lastCommentRef(node, blog._id)
-                            : null
-                        }
-                        key={ComBlog._id}
-                        className="flex justify-between items-start p-3 bg-[#121212] rounded-md border border-yellow-400/20"
-                      >
-                        <div className="text-[#CCCCCC] break-words w-full">
-                          {ComBlog.content}
+                      <div className="flex flex-col mb-6" key={ComBlog._id}>
+                        <hr />
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-[#FACC15] font-semibold italic">
+                            {ComBlog.user.email.split("@")[0]}
+                          </span>
+                          <span className="text-[#AAAAAA] text-lg">&#8226;</span>
+                          <div className="text-[#AAAAAA] text-sm">
+                            {new Date(ComBlog.createdAt).toLocaleDateString(
+                              "en-US",
+                              {
+                                year: "numeric",
+                                month: "short",
+                                day: "numeric",
+                              }
+                            )}
+                          </div>
                         </div>
-                        {UserDetail._id === ComBlog.user && (
-                          <Button
-                            onClick={() =>
-                              handleCommentDelete(ComBlog._id, blog._id)
-                            }
-                            variant="destructive"
-                            size="sm"
-                            className="ml-2"
-                          >
-                            Delete
-                          </Button>
-                        )}
+                        <div
+                          ref={
+                            commentIndex === arr.length - 1
+                              ? (node) => lastCommentRef(node, blog._id)
+                              : null
+                          }
+                          key={ComBlog._id}
+                          className="flex justify-between items-start p-3 ml-3"
+                        >
+                          <div className="text-[#CCCCCC] break-words w-full">
+                            {ComBlog.content}
+                          </div>
+                          {UserDetail._id === ComBlog.user._id && (
+                            <Button
+                              onClick={() =>
+                                handleCommentDelete(ComBlog._id, blog._id)
+                              }
+                              variant="destructive"
+                              size="sm"
+                              className="ml-2"
+                            >
+                              Delete
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     )
                   )

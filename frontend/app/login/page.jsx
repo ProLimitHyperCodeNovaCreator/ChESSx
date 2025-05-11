@@ -1,11 +1,19 @@
 "use client";
-import dotenv from "dotenv";
-dotenv.config();
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { toast } from "react-hot-toast";
+import { useSearchParams } from 'next/navigation';
 
 function Login() {
   const [loading, setLoading] = useState(false);
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const error = searchParams.get('error');
+    if (error === 'banned') {
+      toast.error('Your account has been banned. Please contact support.');
+    }
+  }, [searchParams]);
+
   const handleGoogleLogin = () => {
     if (loading) return;
     setLoading(true);

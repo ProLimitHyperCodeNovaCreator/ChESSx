@@ -17,6 +17,10 @@ const userSchema = mongoose.Schema(
       enum: ["admin", "user"],
       default: "user",
     },
+    isBanned: { 
+      type: Boolean, 
+      default: false 
+    },
   },
   {
     timestamps: true,
