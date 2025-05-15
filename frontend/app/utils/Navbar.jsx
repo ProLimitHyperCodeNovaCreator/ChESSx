@@ -78,6 +78,7 @@ const Navbar = () => {
       { href: "/blog", label: "Blog" },
       { href: "/contact", label: "Contact" },
       { href: "/team", label: "Team" },
+      { href: "/eventsGallery", label: "Events Gallery" },
     ];
 
     if (userDetails?.role === "admin" || liveStatus) {

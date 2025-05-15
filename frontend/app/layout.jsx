@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "@/app/utils/Navbar";
 import { UserContextProvider } from "./context/userContext";
 import Footer from "./utils/Footer";
+import { ThemeProvider } from "@/components/theme-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,15 +22,20 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <UserContextProvider>
-          <Navbar />
-          {children}
-          <Footer />
-        </UserContextProvider>
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${geistSans.variable} ${geistMono.variable}`}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <UserContextProvider>
+            <Navbar />
+            {children}
+            <Footer />
+          </UserContextProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
